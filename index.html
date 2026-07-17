@@ -45,9 +45,9 @@
             color: var(--text-color);
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             margin: 0;
-            padding: 10px; /* প্যাডিং কমানো হয়েছে */
+            padding: 10px;
             transition: background-color 0.3s, color 0.3s;
-            font-size: 14px; /* গ্লোবাল ফন্ট সাইজ ছোট করা হয়েছে */
+            font-size: 14px;
         }
 
         .container {
@@ -108,7 +108,7 @@
 
         .header h2 {
             margin: 0;
-            font-size: 18px; /* হেডার ছোট করা হয়েছে */
+            font-size: 18px;
         }
 
         .header-actions {
@@ -121,7 +121,7 @@
             background: none;
             border: 1px solid var(--border-color);
             color: var(--text-color);
-            padding: 4px 6px; /* বাটন সাইজ ছোট করা হয়েছে */
+            padding: 4px 6px;
             border-radius: 15px;
             cursor: pointer;
             font-size: 11px;
@@ -135,7 +135,7 @@
         .main-card {
             background-color: var(--card-bg);
             border-radius: 10px;
-            padding: 12px; /* প্যাডিং কম করা হয়েছে */
+            padding: 12px;
             box-shadow: 0 4px 6px rgba(0,0,0,0.05);
             margin-bottom: 15px;
         }
@@ -143,7 +143,7 @@
         input.subject-input {
             width: 100%;
             padding: 10px;
-            font-size: 15px; /* ইনপুট টেক্সট ছোট করা হয়েছে */
+            font-size: 15px;
             border: 1px solid var(--border-color);
             border-radius: 6px;
             background-color: var(--editor-bg);
@@ -178,7 +178,7 @@
         }
 
         .toolbar button, .formatting-tools button {
-            padding: 6px 10px; /* টুলবার বাটন ছোট করা হয়েছে */
+            padding: 6px 10px;
             border: 1px solid var(--border-color);
             background-color: var(--card-bg);
             color: var(--text-color);
@@ -196,7 +196,7 @@
 
         input[type="color"] {
             border: 1px solid var(--border-color);
-            width: 32px; /* কালার পিকার ছোট করা হয়েছে */
+            width: 32px;
             height: 32px;
             border-radius: 6px;
             cursor: pointer;
@@ -204,7 +204,7 @@
 
         .editor {
             width: 100%;
-            min-height: 260px; /* এডিটরের উচ্চতা কিছুটা কমানো হয়েছে */
+            min-height: 260px;
             padding: 12px;
             border: 1px solid var(--border-color);
             border-radius: 6px;
@@ -213,9 +213,9 @@
             box-sizing: border-box;
             outline: none;
             line-height: 1.5;
-            font-size: 14px; /* এডিটর ফন্ট ছোট করা হয়েছে */
+            font-size: 14px;
             overflow-y: auto;
-            counter-reset: medical-journal-counter; /* নাম্বারিং রিস্টার্ট সমস্যা সমাধানের জন্য কাউন্টার রিসেট */
+            counter-reset: medical-journal-counter;
         }
 
         .editor[contenteditable="false"] {
@@ -225,22 +225,22 @@
             padding-right: 0;
         }
 
-        /* 👑 নাম্বারিং রিস্টার্ট সমস্যার সমাধান এবং লিস্ট স্টাইল */
+        /* নাম্বারিং ও লিস্ট স্টাইল */
         .editor ol {
-            list-style-type: none !important; /* ডিফল্ট ব্রাউজার নাম্বারিং বন্ধ */
+            list-style-type: none !important;
             padding-left: 20px !important;
             margin-top: 4px;
             margin-bottom: 4px;
         }
 
         .editor ol li {
-            counter-increment: medical-journal-counter; /* গ্লোবাল কাউন্টার বৃদ্ধি */
+            counter-increment: medical-journal-counter;
             position: relative;
             margin-bottom: 4px;
         }
 
         .editor ol li::before {
-            content: counter(medical-journal-counter) ". "; /* ধারাবাহিক নাম্বার প্রদর্শন */
+            content: counter(medical-journal-counter) ". ";
             font-weight: bold;
             position: absolute;
             left: -18px;
@@ -248,7 +248,7 @@
         }
 
         .editor ul {
-            list-style-type: disc !important; /* বুলেটের স্বাভাবিক রূপ বজায় রাখা */
+            list-style-type: disc !important;
             padding-left: 20px !important;
             margin-top: 4px;
             margin-bottom: 4px;
@@ -278,7 +278,7 @@
             justify-content: space-between;
             align-items: center;
             margin-top: 8px;
-            font-size: 11px; /* স্ট্যাটাস সাইজ ছোট করা হয়েছে */
+            font-size: 11px;
             min-height: 15px;
         }
 
@@ -462,11 +462,30 @@
 
         .modal.show { display: flex; }
 
-        .modal-content {
+        .modal-wrapper {
+            text-align: center;
             max-width: 90%;
-            max-height: 85%;
+            max-height: 90%;
+        }
+
+        .modal-content {
+            max-width: 100%;
+            max-height: 75vh;
             object-fit: contain;
             border-radius: 12px;
+        }
+
+        .btn-modal-delete {
+            margin-top: 12px;
+            background-color: var(--delete-color);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 13px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
         }
 
         .close-modal {
@@ -552,10 +571,14 @@
     <!-- PDF Zone -->
     <div id="pdf-rendering-zone" style="display: none;"></div>
 
-    <!-- Image Modal -->
+    <!-- Image Modal (With Delete Action) -->
     <div id="image-modal" class="modal" onclick="closeModal()">
         <span class="close-modal" onclick="closeModal()">&times;</span>
-        <img class="modal-content" id="modal-img" onclick="event.stopPropagation()">
+        <div class="modal-wrapper" onclick="event.stopPropagation()">
+            <img class="modal-content" id="modal-img">
+            <br>
+            <button id="modal-delete-btn" class="btn-modal-delete" onclick="deleteActiveImage()">🗑️ Delete Image</button>
+        </div>
     </div>
 
     <script>
@@ -566,6 +589,7 @@
         let isEditing = true;   
         let unsubscribeNotes = null; 
         let currentUserUid = "";
+        let activeImgElement = null; // ক্লিক করা ছবি ট্র্যাক রাখার ভ্যারিয়েবল
 
         const firebaseConfig = {
             apiKey: "AIzaSyAqlUGQKKjdql5o5Eeclpn_5QXy2QpPAio",
@@ -697,7 +721,6 @@
             }
         }
 
-        // থিম লোড ফাংশনালিটি
         function loadTheme() {
             const savedTheme = localStorage.getItem('theme');
             const themeBtn = document.getElementById('theme-btn');
@@ -758,47 +781,18 @@
             document.getElementById('image-input').click();
         }
 
+        // ছবি কম্প্রেশন ফাংশনালিটি সম্পূর্ণ ডিলিট করে র-ফাইল আপলোড যুক্ত করা হলো
         function insertImage(event) {
             const file = event.target.files[0];
             if (!file) return;
 
             const reader = new FileReader();
             reader.onload = function(e) {
-                const img = new Image();
-                img.onload = function() {
-                    const canvas = document.createElement('canvas');
-                    let width = img.width;
-                    let height = img.height;
-
-                    const MAX_WIDTH = 300;
-                    const MAX_HEIGHT = 300;
-
-                    if (width > height) {
-                        if (width > MAX_WIDTH) {
-                            height *= MAX_WIDTH / width;
-                            width = MAX_WIDTH;
-                        }
-                    } else {
-                        if (height > MAX_HEIGHT) {
-                            width *= MAX_HEIGHT / height;
-                            height = MAX_HEIGHT;
-                        }
-                    }
-
-                    canvas.width = width;
-                    canvas.height = height;
-
-                    const ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0, width, height);
-
-                    const dataUrl = canvas.toDataURL('image/jpeg', 0.25);
-
-                    const imgHtml = `<img src="${dataUrl}" alt="Attached Image" />`;
-                    document.getElementById('editor').focus();
-                    document.execCommand('insertHTML', false, imgHtml);
-                    triggerAutosave();
-                };
-                img.src = e.target.result;
+                const dataUrl = e.target.result;
+                const imgHtml = `<img src="${dataUrl}" alt="Attached Image" />`;
+                document.getElementById('editor').focus();
+                document.execCommand('insertHTML', false, imgHtml);
+                triggerAutosave();
             };
             reader.readAsDataURL(file);
             event.target.value = ''; 
@@ -809,6 +803,7 @@
                 if (e.target.tagName === 'IMG') {
                     e.preventDefault();
                     e.stopPropagation();
+                    activeImgElement = e.target; // ডিলিট করার সুবিধার জন্য বর্তমান এলিমেন্ট সেভ রাখা হলো
                     openModal(e.target.src);
                 }
             });
@@ -817,7 +812,17 @@
         function openModal(src) {
             const modal = document.getElementById('image-modal');
             const modalImg = document.getElementById('modal-img');
+            const deleteBtn = document.getElementById('modal-delete-btn');
+            
             modalImg.src = src;
+            
+            // নোট লক মোডে থাকলে ছবি ডিলিট বাটন হাইড থাকবে, এডিট মোডে শো করবে
+            if (isEditing) {
+                deleteBtn.style.display = "inline-block";
+            } else {
+                deleteBtn.style.display = "none";
+            }
+            
             modal.style.display = "flex";
             setTimeout(() => modal.classList.add('show'), 10);
         }
@@ -825,7 +830,20 @@
         function closeModal() {
             const modal = document.getElementById('image-modal');
             modal.classList.remove('show');
-            setTimeout(() => modal.style.display = "none", 300);
+            setTimeout(() => {
+                modal.style.display = "none";
+                activeImgElement = null;
+            }, 300);
+        }
+
+        // ভিউ মোডাল থেকে ছবি ডিলিট করার নতুন ফাংশন
+        function deleteActiveImage() {
+            if (activeImgElement && confirm("এই ছবিটি কি নোট থেকে মুছে ফেলতে চান?")) {
+                activeImgElement.remove();
+                activeImgElement = null;
+                triggerAutosave();
+                closeModal();
+            }
         }
 
         function formatDateTime(isoString) {
@@ -1090,7 +1108,6 @@
             return escapedText.replace(regex, '<mark>$1</mark>');
         }
 
-        // RegExp Escape Utility
         function escapeRegExp(string) {
             return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         }
