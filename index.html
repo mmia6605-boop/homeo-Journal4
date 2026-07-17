@@ -45,8 +45,9 @@
             color: var(--text-color);
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             margin: 0;
-            padding: 15px;
+            padding: 10px; /* প্যাডিং কমানো হয়েছে */
             transition: background-color 0.3s, color 0.3s;
+            font-size: 14px; /* গ্লোবাল ফন্ট সাইজ ছোট করা হয়েছে */
         }
 
         .container {
@@ -56,40 +57,42 @@
 
         /* Login Screen Styles */
         .auth-container {
-            max-width: 400px;
-            margin: 80px auto 0 auto;
+            max-width: 360px;
+            margin: 50px auto 0 auto;
             background-color: var(--card-bg);
-            padding: 30px;
-            border-radius: 12px;
+            padding: 20px;
+            border-radius: 10px;
             box-shadow: 0 4px 10px rgba(0,0,0,0.08);
             text-align: center;
         }
 
         .auth-container h2 {
             margin-top: 0;
-            margin-bottom: 20px;
+            margin-bottom: 15px;
+            font-size: 18px;
         }
 
         .auth-input {
             width: 100%;
-            padding: 12px;
-            margin-bottom: 15px;
+            padding: 10px;
+            margin-bottom: 12px;
             border: 1px solid var(--border-color);
-            border-radius: 8px;
+            border-radius: 6px;
             background-color: var(--editor-bg);
             color: var(--text-color);
             box-sizing: border-box;
             outline: none;
+            font-size: 14px;
         }
 
         .btn-auth {
             width: 100%;
-            padding: 12px;
+            padding: 10px;
             background-color: var(--primary-color);
             color: white;
             border: none;
-            border-radius: 8px;
-            font-size: 16px;
+            border-radius: 6px;
+            font-size: 14px;
             font-weight: bold;
             cursor: pointer;
             margin-bottom: 10px;
@@ -100,17 +103,17 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 20px;
+            margin-bottom: 15px;
         }
 
         .header h2 {
             margin: 0;
-            font-size: 22px;
+            font-size: 18px; /* হেডার ছোট করা হয়েছে */
         }
 
         .header-actions {
             display: flex;
-            gap: 10px;
+            gap: 8px;
             align-items: center;
         }
 
@@ -118,10 +121,10 @@
             background: none;
             border: 1px solid var(--border-color);
             color: var(--text-color);
-            padding: 8px 12px;
-            border-radius: 20px;
+            padding: 4px 6px; /* বাটন সাইজ ছোট করা হয়েছে */
+            border-radius: 15px;
             cursor: pointer;
-            font-size: 14px;
+            font-size: 11px;
         }
 
         .btn-logout {
@@ -131,22 +134,22 @@
 
         .main-card {
             background-color: var(--card-bg);
-            border-radius: 12px;
-            padding: 15px;
+            border-radius: 10px;
+            padding: 12px; /* প্যাডিং কম করা হয়েছে */
             box-shadow: 0 4px 6px rgba(0,0,0,0.05);
-            margin-bottom: 25px;
+            margin-bottom: 15px;
         }
 
         input.subject-input {
             width: 100%;
-            padding: 12px;
-            font-size: 18px;
+            padding: 10px;
+            font-size: 15px; /* ইনপুট টেক্সট ছোট করা হয়েছে */
             border: 1px solid var(--border-color);
-            border-radius: 8px;
+            border-radius: 6px;
             background-color: var(--editor-bg);
             color: var(--text-color);
             box-sizing: border-box;
-            margin-bottom: 15px;
+            margin-bottom: 10px;
             outline: none;
         }
 
@@ -154,34 +157,34 @@
             background-color: transparent;
             border-color: transparent;
             font-weight: bold;
-            font-size: 22px;
+            font-size: 18px;
             padding-left: 0;
             cursor: default;
         }
 
         .toolbar {
             display: flex;
-            gap: 8px;
-            margin-bottom: 12px;
+            gap: 6px;
+            margin-bottom: 10px;
             flex-wrap: wrap;
             align-items: center;
         }
 
         .formatting-tools {
             display: flex;
-            gap: 8px;
+            gap: 6px;
             flex-wrap: wrap;
             align-items: center;
         }
 
         .toolbar button, .formatting-tools button {
-            padding: 10px 14px;
+            padding: 6px 10px; /* টুলবার বাটন ছোট করা হয়েছে */
             border: 1px solid var(--border-color);
             background-color: var(--card-bg);
             color: var(--text-color);
-            border-radius: 8px;
+            border-radius: 6px;
             cursor: pointer;
-            font-size: 15px;
+            font-size: 13px;
             font-weight: bold;
         }
 
@@ -193,25 +196,26 @@
 
         input[type="color"] {
             border: 1px solid var(--border-color);
-            width: 40px;
-            height: 40px;
-            border-radius: 8px;
+            width: 32px; /* কালার পিকার ছোট করা হয়েছে */
+            height: 32px;
+            border-radius: 6px;
             cursor: pointer;
         }
 
         .editor {
             width: 100%;
-            min-height: 320px;
-            padding: 15px;
+            min-height: 260px; /* এডিটরের উচ্চতা কিছুটা কমানো হয়েছে */
+            padding: 12px;
             border: 1px solid var(--border-color);
-            border-radius: 8px;
+            border-radius: 6px;
             background-color: var(--editor-bg);
             color: var(--text-color);
             box-sizing: border-box;
             outline: none;
-            line-height: 1.6;
-            font-size: 16px;
+            line-height: 1.5;
+            font-size: 14px; /* এডিটর ফন্ট ছোট করা হয়েছে */
             overflow-y: auto;
+            counter-reset: medical-journal-counter; /* নাম্বারিং রিস্টার্ট সমস্যা সমাধানের জন্য কাউন্টার রিসেট */
         }
 
         .editor[contenteditable="false"] {
@@ -221,12 +225,45 @@
             padding-right: 0;
         }
 
-        /* 🖼️ ইমেজ ডিসপ্লে স্টাইল */
+        /* 👑 নাম্বারিং রিস্টার্ট সমস্যার সমাধান এবং লিস্ট স্টাইল */
+        .editor ol {
+            list-style-type: none !important; /* ডিফল্ট ব্রাউজার নাম্বারিং বন্ধ */
+            padding-left: 20px !important;
+            margin-top: 4px;
+            margin-bottom: 4px;
+        }
+
+        .editor ol li {
+            counter-increment: medical-journal-counter; /* গ্লোবাল কাউন্টার বৃদ্ধি */
+            position: relative;
+            margin-bottom: 4px;
+        }
+
+        .editor ol li::before {
+            content: counter(medical-journal-counter) ". "; /* ধারাবাহিক নাম্বার প্রদর্শন */
+            font-weight: bold;
+            position: absolute;
+            left: -18px;
+            color: var(--text-color);
+        }
+
+        .editor ul {
+            list-style-type: disc !important; /* বুলেটের স্বাভাবিক রূপ বজায় রাখা */
+            padding-left: 20px !important;
+            margin-top: 4px;
+            margin-bottom: 4px;
+        }
+
+        .editor ul li {
+            margin-bottom: 4px;
+        }
+
+        /* ইমেজ ডিসপ্লে স্টাইল */
         .editor img {
             width: 30px;
             height: 30px;
             object-fit: cover;
-            border-radius: 8px;
+            border-radius: 6px;
             margin: 5px;
             cursor: pointer;
             border: 2px dashed var(--primary-color);
@@ -240,9 +277,9 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-top: 10px;
-            font-size: 13px;
-            min-height: 18px;
+            margin-top: 8px;
+            font-size: 11px; /* স্ট্যাটাস সাইজ ছোট করা হয়েছে */
+            min-height: 15px;
         }
 
         .save-status {
@@ -264,8 +301,8 @@
 
         .list-section {
             background-color: var(--card-bg);
-            border-radius: 12px;
-            padding: 15px;
+            border-radius: 10px;
+            padding: 12px;
             box-shadow: 0 4px 6px rgba(0,0,0,0.05);
         }
 
@@ -273,14 +310,18 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 15px;
+            margin-bottom: 10px;
             flex-wrap: wrap;
-            gap: 10px;
+            gap: 8px;
+        }
+
+        .list-header h3 {
+            font-size: 15px;
         }
 
         .backup-controls {
             display: flex;
-            gap: 8px;
+            gap: 6px;
             flex-wrap: wrap;
         }
 
@@ -288,52 +329,53 @@
             background-color: var(--editor-bg);
             border: 1px solid var(--border-color);
             color: var(--text-color);
-            padding: 6px 12px;
-            border-radius: 8px;
+            padding: 5px 8px;
+            border-radius: 6px;
             cursor: pointer;
-            font-size: 13px;
+            font-size: 12px;
         }
 
         .search-box {
             display: flex;
-            gap: 8px;
-            margin-bottom: 15px;
+            gap: 6px;
+            margin-bottom: 12px;
         }
 
         .search-input {
             flex-grow: 1;
-            padding: 10px;
-            font-size: 14px;
+            padding: 8px;
+            font-size: 13px;
             border: 1px solid var(--border-color);
-            border-radius: 8px;
+            border-radius: 6px;
             background-color: var(--editor-bg);
             color: var(--text-color);
             outline: none;
         }
 
         .btn-search {
-            padding: 10px 16px;
+            padding: 8px 12px;
             background-color: var(--primary-color);
             color: #ffffff;
             border: none;
-            border-radius: 8px;
+            border-radius: 6px;
             cursor: pointer;
             font-weight: bold;
+            font-size: 13px;
         }
 
         .notes-list {
             display: flex;
             flex-direction: column;
-            gap: 10px;
+            gap: 8px;
         }
 
         .note-item {
             display: flex;
             justify-content: space-between;
             align-items: flex-start;
-            padding: 12px;
+            padding: 10px;
             border: 1px solid var(--border-color);
-            border-radius: 8px;
+            border-radius: 6px;
             cursor: pointer;
             background-color: var(--editor-bg);
         }
@@ -341,18 +383,18 @@
         .note-info {
             display: flex;
             flex-direction: column;
-            gap: 5px;
+            gap: 4px;
             flex-grow: 1;
-            padding-right: 10px;
+            padding-right: 8px;
         }
 
         .note-title {
             font-weight: bold;
-            font-size: 16px;
+            font-size: 14px;
         }
 
         .note-snippet {
-            font-size: 13px;
+            font-size: 12px;
             color: var(--text-secondary);
             word-break: break-all;
         }
@@ -366,15 +408,15 @@
             background: none;
             border: none;
             color: var(--delete-color);
-            font-size: 18px;
+            font-size: 16px;
             cursor: pointer;
-            padding: 5px 10px;
+            padding: 4px 6px;
         }
 
         .no-notes {
             text-align: center;
             color: var(--text-secondary);
-            padding: 20px 0;
+            padding: 15px 0;
             font-style: italic;
         }
 
@@ -391,11 +433,11 @@
         }
 
         .pdf-note-title {
-            font-size: 24px;
+            font-size: 22px;
             font-weight: bold;
             border-bottom: 2px solid #000000;
-            padding-bottom: 8px;
-            margin-bottom: 15px;
+            padding-bottom: 6px;
+            margin-bottom: 12px;
         }
 
         .pdf-note-content {
@@ -453,10 +495,10 @@
     <!-- 📒 Main Application -->
     <div id="main-app-container" class="container" style="display: none;">
         <div class="header">
-            <h2>Ikbal's Homeo Journal 📒</h2>
+            <h2>Ikbal's Homeo Journal</h2>
             <div class="header-actions">
-                <button class="btn-theme" id="theme-btn" onclick="toggleTheme()">Dark Mode 🌙</button>
-                <button class="btn-logout" onclick="handleLogout()">Logout 🚪</button>
+                <button class="btn-theme" id="theme-btn" onclick="toggleTheme()">🌙</button>
+                <button class="btn-logout" onclick="handleLogout()">🚪</button>
             </div>
         </div>
 
@@ -481,7 +523,6 @@
 
             <div id="editor" class="editor" contenteditable="true" placeholder="Write symptoms, medicines..." oninput="triggerAutosave()"></div>
             
-            <!-- আপডেট করা সেভিং স্ট্যাটাস এরিয়া -->
             <div class="save-status-container">
                 <div id="save-status" class="save-status"></div>
                 <div id="edit-time-status" class="edit-time-status"></div>
@@ -647,21 +688,22 @@
             const themeBtn = document.getElementById('theme-btn');
             if (body.getAttribute('data-theme') === 'dark') {
                 body.removeAttribute('data-theme');
-                themeBtn.innerText = "Dark Mode 🌙";
+                themeBtn.innerText = "🌙";
                 localStorage.setItem('theme', 'light');
             } else {
                 body.setAttribute('data-theme', 'dark');
-                themeBtn.innerText = "Light Mode ☀️";
+                themeBtn.innerText = "☀️";
                 localStorage.setItem('theme', 'dark');
             }
         }
 
+        // থিম লোড ফাংশনালিটি
         function loadTheme() {
             const savedTheme = localStorage.getItem('theme');
             const themeBtn = document.getElementById('theme-btn');
             if (savedTheme === 'dark') {
                 document.body.setAttribute('data-theme', 'dark');
-                themeBtn.innerText = "Light Mode ☀️";
+                themeBtn.innerText = "☀️";
             }
         }
 
@@ -786,7 +828,6 @@
             setTimeout(() => modal.style.display = "none", 300);
         }
 
-        // টাইমস্ট্যাম্পকে সহজে পড়ার মতো ফরম্যাটে রূপান্তর করার ফাংশন
         function formatDateTime(isoString) {
             if (!isoString) return "";
             const date = new Date(isoString);
@@ -914,7 +955,6 @@
             });
         }
 
-        // নোট লোড করার সময় ডেট ও টাইম ডিসপ্লে আপডেট করার ফাংশন
         function loadNoteFromData(subject, content, updatedAt) {
             activeSubject = subject;
             document.getElementById('subject').value = subject;
@@ -1050,6 +1090,7 @@
             return escapedText.replace(regex, '<mark>$1</mark>');
         }
 
+        // RegExp Escape Utility
         function escapeRegExp(string) {
             return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         }
