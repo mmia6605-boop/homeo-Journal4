@@ -4,8 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Subjective Journal</title>
-    <!-- html2pdf Library -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     
     <!-- Firebase SDKs (Compat Mode) -->
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
@@ -458,13 +456,20 @@
             color: #000000;
         }
 
-        .btn-delete {
+        .btn-delete, .btn-restore {
             background: none;
             border: none;
-            color: var(--delete-color);
             font-size: 16px;
             cursor: pointer;
             padding: 4px 6px;
+        }
+
+        .btn-delete { color: var(--delete-color); }
+        .btn-restore { color: var(--status-color); }
+
+        .btn-group {
+            display: flex;
+            gap: 4px;
         }
 
         .no-notes {
@@ -627,10 +632,11 @@
         <!-- 📚 Saved Notes Section -->
         <div class="list-section">
             <div class="list-header">
-                <h3 style="margin: 0;">Saved Subjects</h3>
+                <h3 id="list-title" style="margin: 0;">Saved Subjects</h3>
                 <div class="backup-controls">
+                    <button id="btn-recycle" onclick="toggleRecycleBin()" class="btn-backup">🗑️ Bin</button>
                     <button onclick="exportBackup()" class="btn-backup">JSON 📤</button>
-                    <button id="pdf-btn" onclick="exportAllNotesToPDF()" class="btn-backup">PDF 📄</button>
+                    <button id="txt-btn" onclick="exportAllNotesToTXT()" class="btn-backup">TXT 📄</button>
                     <button onclick="triggerImport()" class="btn-backup">Import 📥</button>
                     <input type="file" id="import-file" style="display: none;" accept=".json" onchange="importBackup(event)">
                 </div>
@@ -652,8 +658,6 @@
         </div>
     </div>
 
-    <div id="pdf-rendering-zone" style="display: none;"></div>
-
     <!-- Image Modal -->
     <div id="image-modal" class="modal" onclick="closeModal()">
         <span class="close-modal" onclick="closeModal()">&times;</span>
@@ -671,6 +675,7 @@
     </div>
 
     <script>
+        // Medicine list kept identical to your code
         const medicines = ["Abies Can", "Abies Nigra", "Abrotanum", "Absinthinum", "Acetic Acid", "Acinite Nap", "Aconite Nap",
 "Actea Rac", "Actea Spicata", "Aesculus Hip", "Aethusa Cyn", "Agaricus M", "Agnus Castus", "Agraphis Nut",
 "Aletris Fari", "Allium Cepa", "Allium Sativa", "Aloe Soc", "Alstonia Sch.", "Alumen", "Alumina",
@@ -743,9 +748,7 @@
 "Hamamelis. Oint", "Hypericum. Oint", "Ledum Pal. Ont.", "Petroleum. Oint", "Rhus. Tox. Oint", "Sulphur. Oint",
 "Skookum.Ch. Oint", "Thuja. Occi. Oint", "Urtica. Urens. Oint", "Alfalfa Tonic", "Alfalfa Paedi.Drop",
 "Arnica.Hair.Oil", "Calen.D.Powder", "Cine.Mari.Eye.Dro", "Euphra.Eye.Drops", "Mullein. Oil", "C.C.S.Drops",
-"Phytolacca.B.Tab"
-            
-        ]; 
+"Phytolacca.B.Tab"]; 
 
         function checkMedicine(text, containerId, targetElement, isEditor = false) {
             if (!isEditing) return;
@@ -824,6 +827,7 @@
         let unsubscribeNotes = null; 
         let currentUserUid = "";
         let activeImgElement = null; 
+        let viewingRecycleBin = false; // ♻️ Recycle Bin state
 
         const firebaseConfig = {
             apiKey: "AIzaSyAqlUGQKKjdql5o5Eeclpn_5QXy2QpPAio",
@@ -921,7 +925,7 @@
 
         async function getNotesFromDB() {
             const notes = {};
-            const snapshot = await getUserCollection().get();
+            const snapshot = await getUserCollection().where("isDeleted", "==", false).get();
             snapshot.forEach(doc => {
                 notes[doc.id] = doc.data().content;
             });
@@ -943,13 +947,11 @@
             await docRef.set({
                 content: val,
                 updatedAt: now,
-                createdAt: createdAt
-            });
+                createdAt: createdAt,
+                isDeleted: false, // ♻️ নিশ্চিত করা হচ্ছে যে নতুন ডেটা ডিলিটেড নয়
+                deletedAt: null
+            }, { merge: true });
             return now;
-        }
-
-        async function deleteNoteFromDB(key) {
-            await getUserCollection().doc(key).delete();
         }
 
         function toggleTheme() {
@@ -1243,8 +1245,12 @@
             }
 
             try {
+                // If subject name changed, soft delete the old one
                 if (activeSubject && activeSubject !== subject) {
-                    await deleteNoteFromDB(activeSubject);
+                    await getUserCollection().doc(activeSubject).update({
+                        isDeleted: true,
+                        deletedAt: new Date().toISOString()
+                    });
                 }
 
                 const savedTime = await setNoteInDB(subject, content);
@@ -1265,6 +1271,26 @@
             autosaveTimeout = setTimeout(() => saveNote(), 1200); 
         }
 
+        // ♻️ Recycle Bin Toggle Logic
+        function toggleRecycleBin() {
+            viewingRecycleBin = !viewingRecycleBin;
+            const btn = document.getElementById('btn-recycle');
+            const title = document.getElementById('list-title');
+
+            if (viewingRecycleBin) {
+                btn.innerHTML = "🔙 Back";
+                btn.style.backgroundColor = "var(--delete-color)";
+                btn.style.color = "white";
+                title.innerText = "Recycle Bin (30 days)";
+            } else {
+                btn.innerHTML = "🗑️ Bin";
+                btn.style.backgroundColor = "var(--editor-bg)";
+                btn.style.color = "var(--text-color)";
+                title.innerText = "Saved Subjects";
+            }
+            performSearch(); 
+        }
+
         function loadNotesList(query = '') {
             if (!currentUserUid) return;
 
@@ -1276,13 +1302,32 @@
             unsubscribeNotes = getUserCollection().onSnapshot((snapshot) => {
                 listContainer.innerHTML = '';
                 let matchedNotes = [];
+                const now = new Date().getTime();
 
                 snapshot.forEach(doc => {
                     const subject = doc.id;
                     const data = doc.data();
                     const content = data.content || "";
                     const updatedAt = data.updatedAt || "";
-                    const createdAt = data.createdAt || updatedAt; // For old notes that don't have createdAt
+                    const createdAt = data.createdAt || updatedAt;
+                    
+                    // ♻️ Soft Delete Properties
+                    const isDeleted = data.isDeleted || false;
+                    const deletedAt = data.deletedAt || null;
+
+                    // ♻️ 30 Days Auto Cleanup Logic
+                    if (isDeleted && deletedAt) {
+                        const deletedTime = new Date(deletedAt).getTime();
+                        const daysDifference = (now - deletedTime) / (1000 * 3600 * 24);
+                        if (daysDifference >= 30) {
+                            getUserCollection().doc(subject).delete(); // Hard delete in background
+                            return; // Skip rendering
+                        }
+                    }
+
+                    // ♻️ Filter view based on mode
+                    if (viewingRecycleBin && !isDeleted) return;
+                    if (!viewingRecycleBin && isDeleted) return;
 
                     const subjectMatch = subject.toLowerCase().includes(query.toLowerCase());
                     
@@ -1298,27 +1343,26 @@
                     const contentMatch = plainContent.toLowerCase().includes(query.toLowerCase());
 
                     if (!query || subjectMatch || contentMatch) {
-                        matchedNotes.push({ subject, content, updatedAt, createdAt, plainContent });
+                        matchedNotes.push({ subject, content, updatedAt, createdAt, plainContent, deletedAt });
                     }
                 });
 
                 // 🔄 Sorting Logic
                 matchedNotes.sort((a, b) => {
                     if (sortMode === 'alpha') {
-                        // বাংলা বর্ণমালা অনুযায়ী সর্ট করার জন্য localeCompare('bn') ব্যবহার করা হলো
                         return a.subject.localeCompare(b.subject, 'bn');
                     } else if (sortMode === 'new') {
                         return new Date(b.createdAt) - new Date(a.createdAt);
                     } else if (sortMode === 'old') {
                         return new Date(a.createdAt) - new Date(b.createdAt);
                     } else {
-                        // Default: recent edited
-                        return new Date(b.updatedAt) - new Date(a.updatedAt);
+                        // Default: recent edited or recent deleted
+                        return viewingRecycleBin ? (new Date(b.deletedAt) - new Date(a.deletedAt)) : (new Date(b.updatedAt) - new Date(a.updatedAt));
                     }
                 });
 
                 if (matchedNotes.length === 0) {
-                    listContainer.innerHTML = '<div class="no-notes">No matching subjects found.</div>';
+                    listContainer.innerHTML = viewingRecycleBin ? '<div class="no-notes">Recycle bin is empty.</div>' : '<div class="no-notes">No matching subjects found.</div>';
                     return;
                 }
 
@@ -1331,6 +1375,10 @@
                     infoDiv.className = 'note-info';
                     
                     infoDiv.addEventListener('click', () => {
+                        if (viewingRecycleBin) {
+                            alert("দয়া করে নোটটি পড়ার বা এডিট করার জন্য আগে Restore (♻️) করুন।");
+                            return;
+                        }
                         loadNoteFromData(note.subject, note.content, note.updatedAt);
                     });
 
@@ -1340,6 +1388,13 @@
                     infoDiv.appendChild(titleDiv);
 
                     let snippetHtml = query ? getContextSnippet(note.plainContent, query) : (note.plainContent.substring(0, 100) + (note.plainContent.length > 100 ? "..." : ""));
+                    
+                    // Show remaining days in recycle bin
+                    if (viewingRecycleBin && note.deletedAt) {
+                        const daysLeft = 30 - Math.floor((now - new Date(note.deletedAt).getTime()) / (1000 * 3600 * 24));
+                        snippetHtml = `<span style="color:var(--delete-color);font-weight:bold;">${daysLeft} days left to auto-delete</span><br>` + snippetHtml;
+                    }
+
                     if (snippetHtml) {
                         const snippetDiv = document.createElement('div');
                         snippetDiv.className = 'note-snippet';
@@ -1347,16 +1402,35 @@
                         infoDiv.appendChild(snippetDiv);
                     }
 
-                    const deleteBtn = document.createElement('button');
-                    deleteBtn.className = 'btn-delete';
-                    deleteBtn.innerHTML = '🗑️';
-                    deleteBtn.title = 'Delete';
-                    deleteBtn.addEventListener('click', (event) => {
-                        deleteNote(note.subject, event);
-                    });
+                    const btnGroup = document.createElement('div');
+                    btnGroup.className = 'btn-group';
+
+                    // ♻️ Action Buttons Setup
+                    if (viewingRecycleBin) {
+                        const restoreBtn = document.createElement('button');
+                        restoreBtn.className = 'btn-restore';
+                        restoreBtn.innerHTML = '♻️';
+                        restoreBtn.title = 'Restore Note';
+                        restoreBtn.addEventListener('click', (event) => restoreNote(note.subject, event));
+                        btnGroup.appendChild(restoreBtn);
+
+                        const hardDeleteBtn = document.createElement('button');
+                        hardDeleteBtn.className = 'btn-delete';
+                        hardDeleteBtn.innerHTML = '❌';
+                        hardDeleteBtn.title = 'Permanently Delete';
+                        hardDeleteBtn.addEventListener('click', (event) => deleteNote(note.subject, event, true));
+                        btnGroup.appendChild(hardDeleteBtn);
+                    } else {
+                        const softDeleteBtn = document.createElement('button');
+                        softDeleteBtn.className = 'btn-delete';
+                        softDeleteBtn.innerHTML = '🗑️';
+                        softDeleteBtn.title = 'Move to Bin';
+                        softDeleteBtn.addEventListener('click', (event) => deleteNote(note.subject, event, false));
+                        btnGroup.appendChild(softDeleteBtn);
+                    }
 
                     noteItem.appendChild(infoDiv);
-                    noteItem.appendChild(deleteBtn);
+                    noteItem.appendChild(btnGroup);
                     listContainer.appendChild(noteItem);
                 });
 
@@ -1375,14 +1449,42 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        async function deleteNote(subject, event) {
+        // ♻️ Restore Function
+        async function restoreNote(subject, event) {
             event.stopPropagation();
-            if (confirm(`Are you sure you want to delete "${subject}"?`)) {
-                await deleteNoteFromDB(subject);
-                if (document.getElementById('subject').value === subject) {
-                    clearEditor();
+            if (confirm(`Do you want to restore "${subject}"?`)) {
+                await getUserCollection().doc(subject).update({
+                    isDeleted: false,
+                    deletedAt: null
+                });
+            }
+        }
+
+        // ♻️ Delete Function (Handles both Soft & Hard)
+        async function deleteNote(subject, event, isHardDelete = false) {
+            event.stopPropagation();
+            if (isHardDelete) {
+                if (confirm(`PERMANENT DELETE: Are you sure you want to permanently delete "${subject}"? This cannot be undone.`)) {
+                    await getUserCollection().doc(subject).delete();
+                    if (document.getElementById('subject').value === subject) {
+                        clearEditor();
+                    }
                 }
-                document.getElementById('save-status').innerText = "Deleted successfully";
+            } else {
+                if (confirm(`Move "${subject}" to Recycle Bin?`)) {
+                    const docRef = getUserCollection().doc(subject);
+                    await docRef.update({
+                        isDeleted: true,
+                        deletedAt: new Date().toISOString()
+                    }).catch(async () => {
+                        await docRef.set({ isDeleted: true, deletedAt: new Date().toISOString() }, { merge: true });
+                    });
+
+                    if (document.getElementById('subject').value === subject) {
+                        clearEditor();
+                    }
+                    document.getElementById('save-status').innerText = "Moved to bin";
+                }
             }
         }
 
@@ -1399,89 +1501,47 @@
             setEditMode(true); 
         }
 
-        async function exportAllNotesToPDF() {
+        async function exportAllNotesToTXT() {
             const notes = await getNotesFromDB();
             const subjects = Object.keys(notes);
 
             if (subjects.length === 0) {
-                alert("আপনার ডায়েরিতে পিডিএফ তৈরি করার মতো কোনো নোট সংরক্ষিত নেই!");
+                alert("আপনার ডায়েরিতে টিএক্সটি (TXT) তৈরি করার মতো কোনো নোট সংরক্ষিত নেই!");
                 return;
             }
 
-            const mainApp = document.getElementById('main-app-container');
-            const pdfZone = document.getElementById('pdf-rendering-zone');
-            const pdfBtn = document.getElementById('pdf-btn');
-            const originalText = pdfBtn.innerHTML;
-
-            pdfBtn.innerHTML = "Processing... ⏳";
-            pdfBtn.disabled = true;
-
-            pdfZone.innerHTML = '';
-            pdfZone.className = 'pdf-export-container';
+            let txtContent = "Ikbal's Homeo Journal - All Notes\n";
+            txtContent += "=================================================\n\n";
 
             subjects.forEach((subject) => {
-                const noteBlock = document.createElement('div');
-                noteBlock.className = 'pdf-note-block';
-                noteBlock.style.breakInside = 'avoid';
-                noteBlock.style.marginBottom = '30px';
+                txtContent += `Subject: ${subject}\n`;
+                txtContent += `-------------------------------------------------\n`;
+                
+                const tempDiv = document.createElement('div');
+                tempDiv.innerHTML = notes[subject];
 
-                const title = document.createElement('div');
-                title.className = 'pdf-note-title';
-                title.style.fontSize = '24px';
-                title.style.fontWeight = 'bold';
-                title.style.borderBottom = '2px solid #000000';
-                title.style.paddingBottom = '8px';
-                title.style.marginBottom = '15px';
-                title.style.color = '#000000';
-                title.innerText = subject;
-
-                const content = document.createElement('div');
-                content.className = 'pdf-note-content';
-                content.innerHTML = notes[subject];
-
-                const imgs = content.querySelectorAll('img');
+                const imgs = tempDiv.querySelectorAll('img');
                 imgs.forEach(img => {
                     img.parentNode.removeChild(img);
                 });
 
-                const textNodes = content.querySelectorAll('*');
-                textNodes.forEach(node => {
-                    node.style.color = '#000000';
-                    node.style.backgroundColor = 'transparent';
-                });
-
-                noteBlock.appendChild(title);
-                noteBlock.appendChild(content);
-                pdfZone.appendChild(noteBlock);
+                let text = tempDiv.innerText || tempDiv.textContent;
+                txtContent += text.trim() + "\n\n";
+                txtContent += `=================================================\n\n`;
             });
 
-            mainApp.style.display = 'none';
-            pdfZone.style.display = 'block';
-
-            const opt = {
-                margin:       15,
-                filename:     `journal_all_notes_${new Date().toISOString().slice(0, 10)}.pdf`,
-                image:        { type: 'jpeg', quality: 0.98 },
-                html2canvas:  { scale: 2, useCORS: true, logging: false, backgroundColor: '#ffffff' }, 
-                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' } 
-            };
-
-            setTimeout(() => {
-                html2pdf().set(opt).from(pdfZone).save().then(() => {
-                    pdfZone.style.display = 'none';
-                    pdfZone.innerHTML = '';
-                    mainApp.style.display = 'block';
-                    pdfBtn.innerHTML = originalText;
-                    pdfBtn.disabled = false;
-                }).catch(err => {
-                    console.error(err);
-                    alert("দুঃখিত, পিডিএফ তৈরি করতে সমস্যা হয়েছে!");
-                    pdfZone.style.display = 'none';
-                    mainApp.style.display = 'block';
-                    pdfBtn.innerHTML = originalText;
-                    pdfBtn.disabled = false;
-                });
-            }, 400);
+            const blob = new Blob([txtContent], { type: "text/plain;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+            const date = new Date().toISOString().slice(0, 10);
+            
+            const downloadLink = document.createElement('a');
+            downloadLink.href = url;
+            downloadLink.download = `journal_all_notes_${date}.txt`;
+            
+            document.body.appendChild(downloadLink);
+            downloadLink.click();
+            document.body.removeChild(downloadLink);
+            URL.revokeObjectURL(url);
         }
 
         function getContextSnippet(text, query) {
@@ -1558,7 +1618,7 @@
                         if (!confirm("Delete all current cloud notes?")) return;
                         const oldNotes = await getNotesFromDB();
                         for (const key of Object.keys(oldNotes)) {
-                            await deleteNoteFromDB(key);
+                            await getUserCollection().doc(key).delete();
                         }
                         for (const [subject, content] of Object.entries(importedNotes)) {
                             await setNoteInDB(subject, content);
@@ -1586,13 +1646,8 @@
 
         window.addEventListener('scroll', () => {
             if (!scrollButtons) return;
-            // স্ক্রোল করলেই বাটনগুলো শো করবে
             scrollButtons.classList.add('show');
-            
-            // আগের টাইমার ক্লিয়ার করা
             clearTimeout(scrollTimeout);
-            
-            // ২ সেকেন্ড পর বাটনগুলো হাইড করে দেওয়া
             scrollTimeout = setTimeout(() => {
                 scrollButtons.classList.remove('show');
             }, 2000);
