@@ -225,7 +225,6 @@
             padding-right: 0;
         }
 
-        /* 💡 স্পেল ও মেডিসিন সাজেশন বার স্টাইল */
         .spell-helper-container {
             display: flex;
             align-items: center;
@@ -267,7 +266,6 @@
             background-color: #2e8b41;
         }
 
-        /* নাম্বারিং ও লিস্ট স্টাইল */
         .editor ol {
             list-style-type: none !important;
             padding-left: 20px !important;
@@ -300,7 +298,6 @@
             margin-bottom: 4px;
         }
 
-        /* ইমেজ ডিসপ্লে স্টাইল */
         .editor img {
             width: 30px;
             height: 30px;
@@ -382,6 +379,7 @@
             display: flex;
             gap: 6px;
             margin-bottom: 12px;
+            flex-wrap: wrap;
         }
 
         .search-input {
@@ -394,6 +392,18 @@
             color: var(--text-color);
             outline: none;
             box-sizing: border-box;
+            min-width: 150px;
+        }
+
+        .sort-select {
+            padding: 8px;
+            font-size: 13px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            background-color: var(--editor-bg);
+            color: var(--text-color);
+            outline: none;
+            cursor: pointer;
         }
 
         .btn-search {
@@ -515,6 +525,45 @@
             font-size: 35px;
             cursor: pointer;
         }
+
+        /* Scroll Buttons Style */
+        .scroll-buttons {
+            position: fixed;
+            bottom: 30px;
+            right: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            opacity: 0; 
+            visibility: hidden;
+            transition: opacity 0.3s ease-in-out, visibility 0.3s ease-in-out;
+            z-index: 9999;
+        }
+
+        .scroll-buttons.show {
+            opacity: 1; 
+            visibility: visible;
+        }
+
+        .scroll-buttons button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            font-size: 20px;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: transform 0.2s;
+        }
+
+        .scroll-buttons button:active {
+            transform: scale(0.9); 
+        }
     </style>
 </head>
 <body>
@@ -587,8 +636,15 @@
                 </div>
             </div>
             
+            <!-- 🔍 Search & Sort Box -->
             <div class="search-box">
                 <input type="text" id="search" class="search-input" placeholder="Search title or text..." oninput="performSearch()">
+                <select id="sort-select" class="sort-select" onchange="performSearch()">
+                    <option value="recent">Recent edited</option>
+                    <option value="new">New</option>
+                    <option value="old">Old</option>
+                    <option value="alpha">A-Z / অ-৺</option>
+                </select>
                 <button class="btn-search" onclick="performSearch()">Search</button>
             </div>
             
@@ -608,10 +664,14 @@
         </div>
     </div>
 
+    <!-- Scroll Buttons -->
+    <div id="scroll-buttons" class="scroll-buttons">
+        <button onclick="scrollToTop()" title="Go to Top">⬆️</button>
+        <button onclick="scrollToBottom()" title="Go to Bottom">⬇️</button>
+    </div>
+
     <script>
-        // 👉 এখানে আপনার মেডিসিন লিস্ট পেস্ট করুন
-        const medicines = [
-            "Abies Can", "Abies Nigra", "Abrotanum", "Absinthinum", "Acetic Acid", "Acinite Nap", "Aconite Nap",
+        const medicines = ["Abies Can", "Abies Nigra", "Abrotanum", "Absinthinum", "Acetic Acid", "Acinite Nap", "Aconite Nap",
 "Actea Rac", "Actea Spicata", "Aesculus Hip", "Aethusa Cyn", "Agaricus M", "Agnus Castus", "Agraphis Nut",
 "Aletris Fari", "Allium Cepa", "Allium Sativa", "Aloe Soc", "Alstonia Sch.", "Alumen", "Alumina",
 "Ambra Grisea", "Ammonium Br.", "Ammonium C.", "Amm. Mur", "Amm.Phos", "Anacardium O.", "Anthrakokali",
@@ -684,9 +744,9 @@
 "Skookum.Ch. Oint", "Thuja. Occi. Oint", "Urtica. Urens. Oint", "Alfalfa Tonic", "Alfalfa Paedi.Drop",
 "Arnica.Hair.Oil", "Calen.D.Powder", "Cine.Mari.Eye.Dro", "Euphra.Eye.Drops", "Mullein. Oil", "C.C.S.Drops",
 "Phytolacca.B.Tab"
-        ]; // উদাহরণের জন্য কিছু নাম দেওয়া হলো
+            
+        ]; 
 
-        // 🔎 Inline Medicine Check Logic
         function checkMedicine(text, containerId, targetElement, isEditor = false) {
             if (!isEditing) return;
             const container = document.getElementById(containerId);
@@ -870,9 +930,20 @@
 
         async function setNoteInDB(key, val) {
             const now = new Date().toISOString();
-            await getUserCollection().doc(key).set({
+            const docRef = getUserCollection().doc(key);
+            
+            let createdAt = now;
+            try {
+                const doc = await docRef.get();
+                if (doc.exists && doc.data().createdAt) {
+                    createdAt = doc.data().createdAt;
+                }
+            } catch(e) { console.error(e); }
+
+            await docRef.set({
                 content: val,
-                updatedAt: now
+                updatedAt: now,
+                createdAt: createdAt
             });
             return now;
         }
@@ -1198,16 +1269,20 @@
             if (!currentUserUid) return;
 
             const listContainer = document.getElementById('notes-list');
+            const sortMode = document.getElementById('sort-select') ? document.getElementById('sort-select').value : 'recent';
+            
             if (unsubscribeNotes) unsubscribeNotes(); 
 
-            unsubscribeNotes = getUserCollection().orderBy("updatedAt", "desc").onSnapshot((snapshot) => {
+            unsubscribeNotes = getUserCollection().onSnapshot((snapshot) => {
                 listContainer.innerHTML = '';
-                let matchedCount = 0;
+                let matchedNotes = [];
 
                 snapshot.forEach(doc => {
                     const subject = doc.id;
-                    const content = doc.data().content || "";
-                    const updatedAt = doc.data().updatedAt || "";
+                    const data = doc.data();
+                    const content = data.content || "";
+                    const updatedAt = data.updatedAt || "";
+                    const createdAt = data.createdAt || updatedAt; // For old notes that don't have createdAt
 
                     const subjectMatch = subject.toLowerCase().includes(query.toLowerCase());
                     
@@ -1223,48 +1298,68 @@
                     const contentMatch = plainContent.toLowerCase().includes(query.toLowerCase());
 
                     if (!query || subjectMatch || contentMatch) {
-                        matchedCount++;
-                        
-                        const noteItem = document.createElement('div');
-                        noteItem.className = 'note-item';
-                        
-                        const infoDiv = document.createElement('div');
-                        infoDiv.className = 'note-info';
-                        
-                        infoDiv.addEventListener('click', () => {
-                            loadNoteFromData(subject, content, updatedAt);
-                        });
-
-                        const titleDiv = document.createElement('div');
-                        titleDiv.className = 'note-title';
-                        titleDiv.innerHTML = highlightText(subject, query);
-                        infoDiv.appendChild(titleDiv);
-
-                        let snippetHtml = query ? getContextSnippet(plainContent, query) : (plainContent.substring(0, 100) + (plainContent.length > 100 ? "..." : ""));
-                        if (snippetHtml) {
-                            const snippetDiv = document.createElement('div');
-                            snippetDiv.className = 'note-snippet';
-                            snippetDiv.innerHTML = snippetHtml;
-                            infoDiv.appendChild(snippetDiv);
-                        }
-
-                        const deleteBtn = document.createElement('button');
-                        deleteBtn.className = 'btn-delete';
-                        deleteBtn.innerHTML = '🗑️';
-                        deleteBtn.title = 'Delete';
-                        deleteBtn.addEventListener('click', (event) => {
-                            deleteNote(subject, event);
-                        });
-
-                        noteItem.appendChild(infoDiv);
-                        noteItem.appendChild(deleteBtn);
-                        listContainer.appendChild(noteItem);
+                        matchedNotes.push({ subject, content, updatedAt, createdAt, plainContent });
                     }
                 });
 
-                if (matchedCount === 0) {
+                // 🔄 Sorting Logic
+                matchedNotes.sort((a, b) => {
+                    if (sortMode === 'alpha') {
+                        // বাংলা বর্ণমালা অনুযায়ী সর্ট করার জন্য localeCompare('bn') ব্যবহার করা হলো
+                        return a.subject.localeCompare(b.subject, 'bn');
+                    } else if (sortMode === 'new') {
+                        return new Date(b.createdAt) - new Date(a.createdAt);
+                    } else if (sortMode === 'old') {
+                        return new Date(a.createdAt) - new Date(b.createdAt);
+                    } else {
+                        // Default: recent edited
+                        return new Date(b.updatedAt) - new Date(a.updatedAt);
+                    }
+                });
+
+                if (matchedNotes.length === 0) {
                     listContainer.innerHTML = '<div class="no-notes">No matching subjects found.</div>';
+                    return;
                 }
+
+                // Render sorted list
+                matchedNotes.forEach(note => {
+                    const noteItem = document.createElement('div');
+                    noteItem.className = 'note-item';
+                    
+                    const infoDiv = document.createElement('div');
+                    infoDiv.className = 'note-info';
+                    
+                    infoDiv.addEventListener('click', () => {
+                        loadNoteFromData(note.subject, note.content, note.updatedAt);
+                    });
+
+                    const titleDiv = document.createElement('div');
+                    titleDiv.className = 'note-title';
+                    titleDiv.innerHTML = highlightText(note.subject, query);
+                    infoDiv.appendChild(titleDiv);
+
+                    let snippetHtml = query ? getContextSnippet(note.plainContent, query) : (note.plainContent.substring(0, 100) + (note.plainContent.length > 100 ? "..." : ""));
+                    if (snippetHtml) {
+                        const snippetDiv = document.createElement('div');
+                        snippetDiv.className = 'note-snippet';
+                        snippetDiv.innerHTML = snippetHtml;
+                        infoDiv.appendChild(snippetDiv);
+                    }
+
+                    const deleteBtn = document.createElement('button');
+                    deleteBtn.className = 'btn-delete';
+                    deleteBtn.innerHTML = '🗑️';
+                    deleteBtn.title = 'Delete';
+                    deleteBtn.addEventListener('click', (event) => {
+                        deleteNote(note.subject, event);
+                    });
+
+                    noteItem.appendChild(infoDiv);
+                    noteItem.appendChild(deleteBtn);
+                    listContainer.appendChild(noteItem);
+                });
+
             }, (error) => {
                 console.error("Firestore read error: ", error);
             });
@@ -1483,6 +1578,32 @@
             return str.replace(/[&<>'"]/g, tag => ({
                 '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
             }[tag] || tag));
+        }
+
+        // Scroll Button Logic
+        let scrollTimeout;
+        const scrollButtons = document.getElementById('scroll-buttons');
+
+        window.addEventListener('scroll', () => {
+            if (!scrollButtons) return;
+            // স্ক্রোল করলেই বাটনগুলো শো করবে
+            scrollButtons.classList.add('show');
+            
+            // আগের টাইমার ক্লিয়ার করা
+            clearTimeout(scrollTimeout);
+            
+            // ২ সেকেন্ড পর বাটনগুলো হাইড করে দেওয়া
+            scrollTimeout = setTimeout(() => {
+                scrollButtons.classList.remove('show');
+            }, 2000);
+        });
+
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function scrollToBottom() {
+            window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
         }
 
         document.addEventListener("DOMContentLoaded", () => {
