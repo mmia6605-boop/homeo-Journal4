@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Subjective Journal l</title>
+    <title>Subjective Journal</title>
     <!-- html2pdf Library -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     
@@ -149,7 +149,6 @@
             background-color: var(--editor-bg);
             color: var(--text-color);
             box-sizing: border-box;
-            margin-bottom: 10px;
             outline: none;
         }
 
@@ -165,6 +164,7 @@
         .toolbar {
             display: flex;
             gap: 6px;
+            margin-top: 10px;
             margin-bottom: 10px;
             flex-wrap: wrap;
             align-items: center;
@@ -223,6 +223,48 @@
             background-color: transparent;
             padding-left: 0;
             padding-right: 0;
+        }
+
+        /* 💡 স্পেল ও মেডিসিন সাজেশন বার স্টাইল */
+        .spell-helper-container {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 6px;
+            margin-bottom: 6px;
+            min-height: 24px;
+            flex-wrap: wrap;
+            font-size: 12px;
+        }
+
+        .spell-helper-container:empty {
+            min-height: 0;
+            margin: 0;
+        }
+
+        .suggestion-badge {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            cursor: pointer;
+            font-weight: bold;
+            display: inline-block;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            user-select: none;
+        }
+
+        .suggestion-badge.med-badge {
+            background-color: var(--status-color);
+        }
+
+        [data-theme="dark"] .suggestion-badge {
+            background-color: #2b5c8f;
+        }
+        
+        [data-theme="dark"] .suggestion-badge.med-badge {
+            background-color: #2e8b41;
         }
 
         /* নাম্বারিং ও লিস্ট স্টাইল */
@@ -304,6 +346,7 @@
             border-radius: 10px;
             padding: 12px;
             box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            margin-bottom: 15px;
         }
 
         .list-header {
@@ -350,6 +393,7 @@
             background-color: var(--editor-bg);
             color: var(--text-color);
             outline: none;
+            box-sizing: border-box;
         }
 
         .btn-search {
@@ -418,31 +462,6 @@
             color: var(--text-secondary);
             padding: 15px 0;
             font-style: italic;
-        }
-
-        .pdf-export-container {
-            background-color: #ffffff !important;
-            color: #000000 !important;
-            padding: 30px;
-            width: 100%;
-        }
-
-        .pdf-note-block {
-            margin-bottom: 25px;
-            break-inside: avoid;
-        }
-
-        .pdf-note-title {
-            font-size: 22px;
-            font-weight: bold;
-            border-bottom: 2px solid #000000;
-            padding-bottom: 6px;
-            margin-bottom: 12px;
-        }
-
-        .pdf-note-content {
-            font-size: 14px;
-            line-height: 1.6;
         }
 
         /* Modals */
@@ -522,7 +541,11 @@
         </div>
 
         <div class="main-card">
-            <input type="text" id="subject" class="subject-input" placeholder="Subject (e.g., Cold Sore Lip)" oninput="triggerAutosave()">
+            <!-- Subject Input -->
+            <input type="text" id="subject" class="subject-input" placeholder="Subject (e.g., Cold Sore Lip)" oninput="triggerAutosave(); checkSubjectSpelling(); checkMedicine(this.value, 'subject-med-helper', this, false);">
+            
+            <div id="subject-spell-helper" class="spell-helper-container"></div>
+            <div id="subject-med-helper" class="spell-helper-container"></div>
             
             <div class="toolbar">
                 <div id="formatting-tools" class="formatting-tools">
@@ -540,7 +563,11 @@
                 <button onclick="clearEditor()" class="btn-new">➕ New Note</button>
             </div>
 
-            <div id="editor" class="editor" contenteditable="true" placeholder="Write symptoms, medicines..." oninput="triggerAutosave()"></div>
+            <!-- Editor Input -->
+            <div id="editor" class="editor" contenteditable="true" placeholder="Write symptoms, medicines..." oninput="triggerAutosave(); checkEditorSpelling(); checkMedicine(this.innerText, 'editor-med-helper', this, true);"></div>
+            
+            <div id="editor-spell-helper" class="spell-helper-container"></div>
+            <div id="editor-med-helper" class="spell-helper-container"></div>
             
             <div class="save-status-container">
                 <div id="save-status" class="save-status"></div>
@@ -548,6 +575,7 @@
             </div>
         </div>
 
+        <!-- 📚 Saved Notes Section -->
         <div class="list-section">
             <div class="list-header">
                 <h3 style="margin: 0;">Saved Subjects</h3>
@@ -568,10 +596,9 @@
         </div>
     </div>
 
-    <!-- PDF Zone -->
     <div id="pdf-rendering-zone" style="display: none;"></div>
 
-    <!-- Image Modal (With Delete Action) -->
+    <!-- Image Modal -->
     <div id="image-modal" class="modal" onclick="closeModal()">
         <span class="close-modal" onclick="closeModal()">&times;</span>
         <div class="modal-wrapper" onclick="event.stopPropagation()">
@@ -582,6 +609,153 @@
     </div>
 
     <script>
+        // 👉 এখানে আপনার মেডিসিন লিস্ট পেস্ট করুন
+        const medicines = [
+            "Abies Can", "Abies Nigra", "Abrotanum", "Absinthinum", "Acetic Acid", "Acinite Nap", "Aconite Nap",
+"Actea Rac", "Actea Spicata", "Aesculus Hip", "Aethusa Cyn", "Agaricus M", "Agnus Castus", "Agraphis Nut",
+"Aletris Fari", "Allium Cepa", "Allium Sativa", "Aloe Soc", "Alstonia Sch.", "Alumen", "Alumina",
+"Ambra Grisea", "Ammonium Br.", "Ammonium C.", "Amm. Mur", "Amm.Phos", "Anacardium O.", "Anthrakokali",
+"Anthracinum", "Anagallis", "Antim.Ars.", "Antim Crud.", "Antim Tart.", "Apis Mel", "Apocynum Can.",
+"Aralia Rac", "Arania diadema", "Argentum Met", "Argentum nit", "Arnica Mont.", "Ars.Alb.", "Ars.Brom.",
+"Ars.Iod", "Ars.Sul.Fl.", "Artemesia V.", "Arum Triphy.", "Asafoetida", "Aspidosperma", "Asterias Rub",
+"Arum Met.", "Bacillinum", "Badiaga", "Baptisia T.", "Baryta Carb", "Baryta Iod", "Baryta Mur.",
+"Baryta Phos", "Belladonna", "Bellis Perenis", "Benzoic Acid", "Berberis Vulg.", "Bismuthum", "Blata Ori.",
+"Borax", "Borex", "Bovista", "Bromium", "Bryonia Alb.", "Bufo Rana", "Cactus Grand", "Cadmium Sulph",
+"Caladium Sag.", "Calcerea Ars.", "Calcerea Carb.", "Calcerea Flour", "Calcerea Iod", "Calcerea Phos.",
+"Calcerea Sulph", "Calendula Off.", "Camphora", "Canabis Indica", "Canabis Sativa", "Cantharis", "Capsicum",
+"Carbo An.", "Carbo Veg.", "Carbolic Acid", "Carcinosin", "Caulophyllum", "Causticum", "Cedron", "Chamomilla",
+"Chelidonium", "Chenopodi A.", "China Ars.", "China Off.", "China Sulph", "Chloralum", "Cicuta Vir.", "Cina",
+"Cistus Can.", "Clematis Er.", "Cocculus Ind", "Coca", "Coccus Cacti", "Coffia Cruda", "Colchicum",
+"Collinsonia C.", "Colocynth", "Condurango", "Conium Mac.", "Copaiva", "Corallium Rub", "Ccroccus Sat",
+"Cotalus Horr.", "Croton Tig.", "Cuprum Met.", "Curare", "Cyclamen", "Cynodon Dac.", "Damiana", "Digitalis",
+"Dioscoria V.", "Diphtherinum", "Dolichos", "Drosera", "Dulcamera", "Echinacia", "Equisetum", "Erigeron",
+"Eupatorium P.", "Euphorbunum", "Euphrasia", "Fagopyrum", "Feltauri", "Ferrum Met.", "Ferrum Phos",
+"Flouoric Acid", "Formica Rufa", "Gombogia", "Gaultheria", "Gelsemium S.", "Glonoinum", "Gnaphallium P.",
+"Graphites", "Granatum", "Grindelia", "Guaiacum", "Hamamelis Vir", "Helliborus Nig", "Helonias", "Hepar Sulph",
+"Hippozaenum", "Holarrhena A.", "Hydrastis Can", "Hydrocotyl A.", "Hyosyamus N.", "Hypericim Perf",
+"Ignatia Amara", "Influenzinum", "Insulin", "Iodium", "Ipecacunha", "Iris Tenax", "Iris Ver.", "Jaborandi",
+"Justicia A.", "Kali Ars.", "Kali Bich.", "Kali Brom.", "Kali Carb.", "Kali Chlor.", "Kali Iod.", "Kali Mur.",
+"Kali Nit.", "Kali Phos.", "Kali Sulph.", "Kalmia Let.", "Kreosotum", "Lac Can", "Lac Def.", "Lachesis",
+"Lachnanth", "Lactic Acid", "Lapis Alb.", "Lathyrus", "Lactrodect M.", "Laurocerasus", "Lacithin", "Ledum Pal",
+"Lemna Min", "Lillium Tig.", "Lithium Carb.", "Lobelia Inflata", "Lycopodium", "Lyssin", "Magnesia Carb.",
+"Megnesia Mur.", "Megenisa Phos.", "Megenisa Sulph", "Malaria Off.", "Melandrinum", "Medorrihinum",
+"Melolotus", "Melilotus alb", "Mephitis", "Mercurius Cor.", "Merc.Cynatus", "Merc. Dulsis", "Merc.Iod. Flav",
+"Merc.Iod. Rub", "Merc.Sol.", "Mezerium", "Mellifolium", "Morbillium", "Morphinum", "Moscus", "Muriatic Acid",
+"Murex P.", "Myristica S.", "Naja T.", "Natrum Ars.", "Natrum Carb.", "Natrum Mur.", "Natrum Phos.",
+"Netrum Salic", "Netrum Sulph.", "Nitric Acid", "Nux Mosch.", "Nux Musch.", "Nux Vomica", "Ocimum Can.",
+"Ocimum Sant", "Oliandar", "Oleum. S.", "Onosmodium", "Opium", "Osmium", "O.A.Nosod", "Oxelic Acid",
+"Paeonia", "Parthenium", "Parotidinum", "Pertussin", "Petrolium", "Petroselenium", "Phosphoric Acid",
+"Phosphorus", "Phytostigma", "Phytolacca", "Picric Acid", "Pix Liquida", "Plantago Maj", "Platina",
+"Plumbun Met", "Podophyllum", "Pothos foetida", "Psoralia", "Psorinum", "Pulsatilla", "Pyrogen",
+"Radium Brom", "Ranunculus B.", "Ranunculus S.", "Raphanus", "Ratahina", "Ratahnia", "Rauwolfia Ser.",
+"Rhododendron", "Rhus Tox.", "Rhus Veneta", "Robinia", "Rumex Crisp.", "Ruta Grav.", "Sabadilla", "Sabina",
+"Sambucus N", "Sanguinaria C", "Sanguinaria N", "Sanicula", "Sarsaparilla", "Scrophularia N", "Secale Cor",
+"Selenium", "Senega", "Sepia", "Silicea", "Sinapis Nigra", "Spigelia", "Spongia", "Squilla", "Stannum Met.",
+"Staphylococcin", "Staphysagria", "Sticta Pul.", "Stromonium", "Streptococcin", "Streptomycin", "Strontis Carb",
+"Strychninum", "Sulphur", "Sulphuric Acid", "Sulphar Iod.", "Symphoricarp R.", "Symphytum Off.", "Syphillium",
+"Tabacum", "Tarentula Cuben.", "Tarentula Hisp.", "Taraxicum", "Tallurium", "Terebinthina", "Teucrim M.V.",
+"Thalaspi B.P.", "Thuja Occ.", "Thyroidinum", "Tuberculinum", "Typhoidinum", "Uric.Acid", "Uritica Urens",
+"Valerina", "Vanadium", "Variolinum", "Varatrum Alb", "Varatrum Vir.", "Verbascum", "Vinca Minour",
+"Viola Odorata", "Viola Tricolor", "Vipera", "Viscum Album", "Weisbaden", "Wyethia", "Xanthoxyllum",
+"Zincum Met.", "Zincum Phos.", "Abroma Aug.", "Aclypha Ind", "Acid Phos", "Aegle Folia", "Agnus Cast",
+"Alfalfa", "Aralia Racem", "Ashwangand", "Avena Sativa", "Azadirachta Ind", "Bellisperennis", "Berberis Aqua.",
+"Bllata Orientalis", "Blumia Odorata", "Brahmi", "Carduas Mar", "Carrica Papaya", "Cascare Sagrada",
+"Ceonanthus Am", "Cephelandra Ind", "Chellidonium Maj", "Chelone G", "Chimaphyla U", "Chionanthus",
+"Collinsonia Can", "Cretaegus Oxy", "Cynoden Dac", "Equisetum hym", "Eucalypqusy G.", "Ficus Religeo",
+"Fraxinus Am", "Fucus Vasicul", "Ginseng", "Gymnema Syl.", "Hamamelis Vu", "Holarrhena An", "Hydrangoia",
+"Hydrocotyle A", "Hydratis Can", "Hypericum", "Ipecaunha", "Jonesia Asho", "Justisia Adh", "Kalmegh",
+"Millefolium", "Miyristica Seb", "Oleum J.A.", "Oleum Santali", "Pareira Brava", "Passiflora Inc",
+"Phytolacca D.", "Psoralia Cor", "Quricus Gla.S.", "Rauwalfia Sur", "Sabal serrulata", "Senecio Aurius",
+"Senega Poly", "Spongia Tosta", "Stropanthus H.", "Syzygium Ja", "Terminalia Arj", "Thalaspi B. P.",
+"Thuja Occid", "Trillium Pand", "Ustilago Myd", "Viburnum Op", "Yohimbinum", "Yerba Santa", "Arnica M (Ext)",
+"Calend (Ext)", "Echinacea (Ext)", "Kreosot (Ext)", "Plantago (Ext)", "Calcarea Flurica", "Ferrum Phos",
+"Kali Muriaticum", "Kali Phos", "Kali Sulph", "Magnesia Phos", "Natrum Mur", "Natrum Phos", "Natrum sulph",
+"Five Phos.", "Bio.Comb. No.1", "Bio.Comb. No.2", "Bio.Comb. No.3", "Bio.Comb. No.4", "Bio.Comb. No.5",
+"Bio.Comb. No.6", "Bio.Comb. No.7", "Bio.Comb. No.8", "Bio.Comb. No.9", "Bio.Comb. No.10", "Bio.Comb. No.11",
+"Bio.Comb. No.12", "Bio.Comb. No.13", "Bio.Comb. No.15", "Bio.Comb. No.16", "Bio.Comb. No.17", "Bio.Comb. No.18",
+"Bio.Comb. No.19", "Bio.Comb. No.20", "Bio.Comb. No.21", "Bio.Comb. No.23", "Bio.Comb. No.24", "Bio.Comb. No.25",
+"Bio.Comb. No.27", "Bio.Comb. No.28", "Antimonium Ars", "Arsenic Alb", "Arsenic Iod", "Arsenic Sul Fla",
+"Auram Mur Nat", "Baryta Iodata", "Baryta Muriat", "Calcarea Ars", "Calcarea Hypo", "Calcarea Iod",
+"Calcarea Picrat", "Calcarea Ranal", "Chininum Ars", "Cholesterinum", "Cuprum.Oxy.N", "Ferrum Pic", "Gun Powder",
+"Hecla Lava", "Kali Ars", "Kali Brom", "Kali Iod", "Myristic Seb", "Napthallinum", "Ova Tosta", "Quercus G.Spi.",
+"Santoninum", "Sangunaria Nit", "Skookum Chu", "Strontium Carb", "Thiosinaminum", "Thyrodinum", "Uranium Nitri",
+"Arnica.Mon. Oint", "Berb.Aqua. Oint", "Calendula. Oint", "Cantharis. Oint", "Chrysorb.Oint", "Echinacea. Oint",
+"Hamamelis. Oint", "Hypericum. Oint", "Ledum Pal. Ont.", "Petroleum. Oint", "Rhus. Tox. Oint", "Sulphur. Oint",
+"Skookum.Ch. Oint", "Thuja. Occi. Oint", "Urtica. Urens. Oint", "Alfalfa Tonic", "Alfalfa Paedi.Drop",
+"Arnica.Hair.Oil", "Calen.D.Powder", "Cine.Mari.Eye.Dro", "Euphra.Eye.Drops", "Mullein. Oil", "C.C.S.Drops",
+"Phytolacca.B.Tab"
+        ]; // উদাহরণের জন্য কিছু নাম দেওয়া হলো
+
+        // 🔎 Inline Medicine Check Logic
+        function checkMedicine(text, containerId, targetElement, isEditor = false) {
+            if (!isEditing) return;
+            const container = document.getElementById(containerId);
+            
+            if (!text || text.trim() === '') {
+                container.innerHTML = '';
+                return;
+            }
+
+            const words = text.replace(/&nbsp;/g, ' ').split(/[\s,.\n]+/);
+            const lastWord = words[words.length - 1].trim();
+
+            if (lastWord.length < 2) {
+                container.innerHTML = '';
+                return;
+            }
+
+            const query = lastWord.toLowerCase();
+            const matchedMedicines = medicines.filter(m => m.toLowerCase().includes(query)).slice(0, 5); 
+
+            container.innerHTML = '';
+            
+            if (matchedMedicines.length > 0) {
+                const label = document.createElement('span');
+                label.style.color = 'var(--status-color)';
+                label.style.marginRight = '5px';
+                label.innerText = `💊 Medicine: `;
+                container.appendChild(label);
+
+                matchedMedicines.forEach(med => {
+                    const badge = document.createElement('span');
+                    badge.className = 'suggestion-badge med-badge';
+                    badge.innerText = med;
+                    
+                    badge.onclick = () => {
+                        insertMedicine(med, lastWord, targetElement, isEditor, container);
+                    };
+                    container.appendChild(badge);
+                });
+            }
+        }
+
+        function insertMedicine(medicine, queryWord, targetElement, isEditor, container) {
+            if (isEditor) {
+                const html = targetElement.innerHTML;
+                const index = html.lastIndexOf(queryWord);
+                if (index !== -1) {
+                    targetElement.innerHTML = html.substring(0, index) + medicine + "&nbsp;" + html.substring(index + queryWord.length);
+                    targetElement.focus();
+                    
+                    const range = document.createRange();
+                    range.selectNodeContents(targetElement);
+                    range.collapse(false);
+                    const sel = window.getSelection();
+                    sel.removeAllRanges();
+                    sel.addRange(range);
+                }
+            } else {
+                const val = targetElement.value;
+                const index = val.lastIndexOf(queryWord);
+                if (index !== -1) {
+                    targetElement.value = val.substring(0, index) + medicine + " " + val.substring(index + queryWord.length);
+                    targetElement.focus();
+                }
+            }
+            container.innerHTML = '';
+            triggerAutosave();
+        }
+
         const AUTHORIZED_EMAIL = "mmia6605@gmail.com"; 
 
         let autosaveTimeout;
@@ -589,7 +763,7 @@
         let isEditing = true;   
         let unsubscribeNotes = null; 
         let currentUserUid = "";
-        let activeImgElement = null; // ক্লিক করা ছবি ট্র্যাক রাখার ভ্যারিয়েবল
+        let activeImgElement = null; 
 
         const firebaseConfig = {
             apiKey: "AIzaSyAqlUGQKKjdql5o5Eeclpn_5QXy2QpPAio",
@@ -749,6 +923,10 @@
                 formattingTools.style.display = 'none';
                 editBtn.innerHTML = '✏️ Edit Note';
                 editBtn.style.backgroundColor = 'var(--primary-color)';
+                document.getElementById('subject-spell-helper').innerHTML = '';
+                document.getElementById('subject-med-helper').innerHTML = '';
+                document.getElementById('editor-spell-helper').innerHTML = '';
+                document.getElementById('editor-med-helper').innerHTML = '';
             }
         }
 
@@ -781,7 +959,6 @@
             document.getElementById('image-input').click();
         }
 
-        // ছবি কম্প্রেশন ফাংশনালিটি সম্পূর্ণ ডিলিট করে র-ফাইল আপলোড যুক্ত করা হলো
         function insertImage(event) {
             const file = event.target.files[0];
             if (!file) return;
@@ -803,7 +980,7 @@
                 if (e.target.tagName === 'IMG') {
                     e.preventDefault();
                     e.stopPropagation();
-                    activeImgElement = e.target; // ডিলিট করার সুবিধার জন্য বর্তমান এলিমেন্ট সেভ রাখা হলো
+                    activeImgElement = e.target; 
                     openModal(e.target.src);
                 }
             });
@@ -815,8 +992,6 @@
             const deleteBtn = document.getElementById('modal-delete-btn');
             
             modalImg.src = src;
-            
-            // নোট লক মোডে থাকলে ছবি ডিলিট বাটন হাইড থাকবে, এডিট মোডে শো করবে
             if (isEditing) {
                 deleteBtn.style.display = "inline-block";
             } else {
@@ -836,7 +1011,6 @@
             }, 300);
         }
 
-        // ভিউ মোডাল থেকে ছবি ডিলিট করার নতুন ফাংশন
         function deleteActiveImage() {
             if (activeImgElement && confirm("এই ছবিটি কি নোট থেকে মুছে ফেলতে চান?")) {
                 activeImgElement.remove();
@@ -844,6 +1018,129 @@
                 triggerAutosave();
                 closeModal();
             }
+        }
+
+        function adjustCasing(originalWord, suggestedWord) {
+            if (!originalWord || !suggestedWord) return suggestedWord;
+            if (originalWord[0] === originalWord[0].toUpperCase() && originalWord[0] !== originalWord[0].toLowerCase()) {
+                return suggestedWord.charAt(0).toUpperCase() + suggestedWord.slice(1).toLowerCase();
+            }
+            return suggestedWord.toLowerCase();
+        }
+
+        function checkEditorSpelling() {
+            if (!isEditing) return;
+            const editor = document.getElementById('editor');
+            const text = editor.innerText;
+            
+            const words = text.split(/[^a-zA-Z]+/);
+            const cleanWords = words.filter(w => w.length > 1);
+            
+            if (cleanWords.length === 0) {
+                document.getElementById('editor-spell-helper').innerHTML = '';
+                return;
+            }
+            
+            const lastWord = cleanWords[cleanWords.length - 1];
+            
+            clearTimeout(window.editorSpellTimeout);
+            window.editorSpellTimeout = setTimeout(async () => {
+                try {
+                    const response = await fetch(`https://api.datamuse.com/words?sp=${lastWord}&max=3`);
+                    const data = await response.json();
+                    const container = document.getElementById('editor-spell-helper');
+                    container.innerHTML = '';
+                    
+                    if (data.length > 0 && data[0].word.toLowerCase() !== lastWord.toLowerCase()) {
+                        const label = document.createElement('span');
+                        label.style.color = 'var(--primary-color)';
+                        label.style.marginRight = '5px';
+                        label.innerText = `💡 Did you mean: `;
+                        container.appendChild(label);
+                        
+                        data.forEach(item => {
+                            const badge = document.createElement('span');
+                            badge.className = 'suggestion-badge';
+                            
+                            const adjustedWord = adjustCasing(lastWord, item.word);
+                            badge.innerText = adjustedWord;
+                            
+                            badge.onclick = () => {
+                                const html = editor.innerHTML;
+                                const index = html.lastIndexOf(lastWord);
+                                if (index !== -1) {
+                                    editor.innerHTML = html.substring(0, index) + adjustedWord + html.substring(index + lastWord.length);
+                                    container.innerHTML = '';
+                                    
+                                    editor.focus();
+                                    const range = document.createRange();
+                                    range.selectNodeContents(editor);
+                                    range.collapse(false);
+                                    const sel = window.getSelection();
+                                    sel.removeAllRanges();
+                                    sel.addRange(range);
+                                    
+                                    triggerAutosave();
+                                }
+                            };
+                            container.appendChild(badge);
+                        });
+                    }
+                } catch (e) { console.error(e); }
+            }, 600);
+        }
+
+        function checkSubjectSpelling() {
+            if (!isEditing) return;
+            const subject = document.getElementById('subject');
+            const text = subject.value;
+            
+            const words = text.split(/[^a-zA-Z]+/);
+            const cleanWords = words.filter(w => w.length > 1);
+            
+            if (cleanWords.length === 0) {
+                document.getElementById('subject-spell-helper').innerHTML = '';
+                return;
+            }
+            
+            const lastWord = cleanWords[cleanWords.length - 1];
+            
+            clearTimeout(window.subjectSpellTimeout);
+            window.subjectSpellTimeout = setTimeout(async () => {
+                try {
+                    const response = await fetch(`https://api.datamuse.com/words?sp=${lastWord}&max=3`);
+                    const data = await response.json();
+                    const container = document.getElementById('subject-spell-helper');
+                    container.innerHTML = '';
+                    
+                    if (data.length > 0 && data[0].word.toLowerCase() !== lastWord.toLowerCase()) {
+                        const label = document.createElement('span');
+                        label.style.color = 'var(--primary-color)';
+                        label.style.marginRight = '5px';
+                        label.innerText = `💡 Did you mean: `;
+                        container.appendChild(label);
+                        
+                        data.forEach(item => {
+                            const badge = document.createElement('span');
+                            badge.className = 'suggestion-badge';
+                            
+                            const adjustedWord = adjustCasing(lastWord, item.word);
+                            badge.innerText = adjustedWord;
+                            
+                            badge.onclick = () => {
+                                const index = text.lastIndexOf(lastWord);
+                                if (index !== -1) {
+                                    subject.value = text.substring(0, index) + adjustedWord + text.substring(index + lastWord.length);
+                                    container.innerHTML = '';
+                                    subject.focus(); 
+                                    triggerAutosave();
+                                }
+                            };
+                            container.appendChild(badge);
+                        });
+                    }
+                } catch (e) { console.error(e); }
+            }, 600);
         }
 
         function formatDateTime(isoString) {
@@ -1000,6 +1297,10 @@
             document.getElementById('editor').innerHTML = '';
             document.getElementById('save-status').innerText = "";
             document.getElementById('edit-time-status').innerText = "";
+            document.getElementById('subject-spell-helper').innerHTML = '';
+            document.getElementById('subject-med-helper').innerHTML = '';
+            document.getElementById('editor-spell-helper').innerHTML = '';
+            document.getElementById('editor-med-helper').innerHTML = '';
             setEditMode(true); 
         }
 
