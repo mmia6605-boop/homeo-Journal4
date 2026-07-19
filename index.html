@@ -148,6 +148,7 @@
             color: var(--text-color);
             box-sizing: border-box;
             outline: none;
+            margin-bottom: 8px;
         }
 
         input.subject-input[readonly] {
@@ -158,6 +159,117 @@
             padding-left: 0;
             cursor: default;
         }
+
+        /* Smart Tag UI */
+        .tag-input-wrapper {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            padding: 8px 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            background-color: var(--editor-bg);
+            align-items: center;
+            position: relative;
+        }
+
+        .tag-input-wrapper[readonly="true"] {
+            background-color: transparent;
+            border-color: transparent;
+            padding-left: 0;
+            padding-right: 0;
+            pointer-events: none;
+        }
+
+        .selected-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .tag-chip {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 500;
+            pointer-events: auto; /* allow clicking close btn even if wrapper is readonly */
+        }
+
+        .tag-chip .remove-tag {
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+            opacity: 0.8;
+        }
+        
+        .tag-chip .remove-tag:hover {
+            opacity: 1;
+        }
+
+        .tag-input-wrapper[readonly="true"] .remove-tag {
+            display: none;
+        }
+
+        .tag-input-container {
+            flex-grow: 1;
+            min-width: 120px;
+            position: relative;
+        }
+
+        .tag-input-wrapper[readonly="true"] .tag-input-container {
+            display: none;
+        }
+
+        #tag-input-field {
+            border: none;
+            outline: none;
+            background: transparent;
+            color: var(--text-color);
+            width: 100%;
+            font-size: 13px;
+            padding: 2px 0;
+        }
+
+        .tag-suggestions {
+            position: absolute;
+            top: 100%;
+            left: -10px;
+            right: 0;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            max-height: 180px;
+            overflow-y: auto;
+            z-index: 1000;
+            display: none;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            margin-top: 5px;
+            width: max-content;
+            min-width: 150px;
+        }
+
+        .tag-suggestion-item {
+            padding: 8px 12px;
+            cursor: pointer;
+            font-size: 13px;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--primary-color);
+            font-weight: 500;
+        }
+
+        .tag-suggestion-item:hover {
+            background-color: var(--hover-color);
+        }
+
+        .tag-suggestion-item:last-child {
+            border-bottom: none;
+        }
+
 
         .toolbar {
             display: flex;
@@ -256,12 +368,17 @@
             background-color: var(--status-color);
         }
 
-        [data-theme="dark"] .suggestion-badge {
-            background-color: #2b5c8f;
-        }
-        
-        [data-theme="dark"] .suggestion-badge.med-badge {
-            background-color: #2e8b41;
+        /* Content List Tag UI */
+        .list-tag-badge {
+            display: inline-block;
+            background: var(--primary-color);
+            color: #ffffff;
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-size: 11px;
+            font-weight: bold;
+            margin-right: 5px;
+            margin-top: 6px;
         }
 
         .editor ol {
@@ -375,8 +492,14 @@
 
         .search-box {
             display: flex;
-            gap: 6px;
+            flex-direction: column;
+            gap: 8px;
             margin-bottom: 12px;
+        }
+
+        .search-row {
+            display: flex;
+            gap: 6px;
             flex-wrap: wrap;
         }
 
@@ -390,7 +513,6 @@
             color: var(--text-color);
             outline: none;
             box-sizing: border-box;
-            min-width: 150px;
         }
 
         .sort-select {
@@ -402,6 +524,7 @@
             color: var(--text-color);
             outline: none;
             cursor: pointer;
+            flex-grow: 1;
         }
 
         .btn-search {
@@ -425,7 +548,7 @@
             display: flex;
             justify-content: space-between;
             align-items: flex-start;
-            padding: 10px;
+            padding: 12px;
             border: 1px solid var(--border-color);
             border-radius: 6px;
             cursor: pointer;
@@ -435,20 +558,21 @@
         .note-info {
             display: flex;
             flex-direction: column;
-            gap: 4px;
+            gap: 6px;
             flex-grow: 1;
             padding-right: 8px;
         }
 
         .note-title {
             font-weight: bold;
-            font-size: 14px;
+            font-size: 15px;
         }
 
         .note-snippet {
-            font-size: 12px;
+            font-size: 13px;
             color: var(--text-secondary);
             word-break: break-all;
+            line-height: 1.4;
         }
 
         .note-title mark, .note-snippet mark {
@@ -459,7 +583,7 @@
         .btn-delete, .btn-restore {
             background: none;
             border: none;
-            font-size: 16px;
+            font-size: 18px;
             cursor: pointer;
             padding: 4px 6px;
         }
@@ -598,13 +722,29 @@
             <!-- Subject Input -->
             <input type="text" id="subject" class="subject-input" placeholder="Subject (e.g., Cold Sore Lip)" oninput="triggerAutosave(); checkSubjectSpelling(); checkMedicine(this.value, 'subject-med-helper', this, false);">
             
+            <!-- Smart Tag Input Wrapper -->
+            <div id="tag-input-wrapper" class="tag-input-wrapper">
+                <div id="selected-tags" class="selected-tags">
+                    <!-- Added Tags will appear here -->
+                </div>
+                <div class="tag-input-container">
+                    <input type="text" id="tag-input-field" placeholder="Add custom tag (Press Enter)..." autocomplete="off" onfocus="showTagSuggestions()" oninput="showTagSuggestions()" onkeydown="handleTagInput(event)">
+                    <div id="tag-suggestions" class="tag-suggestions">
+                        <!-- Auto-suggestions will appear here -->
+                    </div>
+                </div>
+            </div>
+            
             <div id="subject-spell-helper" class="spell-helper-container"></div>
             <div id="subject-med-helper" class="spell-helper-container"></div>
             
             <div class="toolbar">
                 <div id="formatting-tools" class="formatting-tools">
+                    <button onclick="formatText('undo')" title="Undo">↩️</button>
+                    <button onclick="formatText('redo')" title="Redo">↪️</button>
                     <button onclick="formatText('bold')">B</button>
                     <button onclick="formatText('italic')"><i>I</i></button>
+                    <button onclick="formatText('underline')"><u>U</u></button>
                     <button onclick="formatText('insertUnorderedList')">• List</button>
                     <button onclick="formatText('insertOrderedList')">1. List</button>
                     <input type="color" onchange="formatText('foreColor', this.value)">
@@ -635,23 +775,29 @@
                 <h3 id="list-title" style="margin: 0;">Saved Subjects</h3>
                 <div class="backup-controls">
                     <button id="btn-recycle" onclick="toggleRecycleBin()" class="btn-backup">🗑️ Bin</button>
-                    <button onclick="exportBackup()" class="btn-backup">JSON 📤</button>
+                    <button onclick="exportBackup()" class="btn-backup">JSON 📥</button>
                     <button id="txt-btn" onclick="exportAllNotesToTXT()" class="btn-backup">TXT 📄</button>
-                    <button onclick="triggerImport()" class="btn-backup">Import 📥</button>
+                    <button onclick="triggerImport()" class="btn-backup">Import 📤</button>
                     <input type="file" id="import-file" style="display: none;" accept=".json" onchange="importBackup(event)">
                 </div>
             </div>
             
             <!-- 🔍 Search & Sort Box -->
             <div class="search-box">
-                <input type="text" id="search" class="search-input" placeholder="Search title or text..." oninput="performSearch()">
-                <select id="sort-select" class="sort-select" onchange="performSearch()">
-                    <option value="recent">Recent edited</option>
-                    <option value="new">New</option>
-                    <option value="old">Old</option>
-                    <option value="alpha">A-Z / অ-৺</option>
-                </select>
-                <button class="btn-search" onclick="performSearch()">Search</button>
+                <div class="search-row">
+                    <input type="text" id="search" class="search-input" placeholder="Search text..." oninput="performSearch()">
+                </div>
+                <div class="search-row">
+                    <select id="search-tag-select" class="sort-select" onchange="performSearch()">
+                        <option value="">All Tags</option>
+                    </select>
+                    <select id="sort-select" class="sort-select" onchange="performSearch()">
+                        <option value="recent">Recent edited</option>
+                        <option value="new">Newest First</option>
+                        <option value="old">Oldest First</option>
+                        <option value="alpha">A-Z</option>
+                    </select>
+                </div>
             </div>
             
             <div id="notes-list" class="notes-list"></div>
@@ -675,102 +821,7 @@
     </div>
 
     <script>
-        // Medicine list kept identical to your code
-        const medicines = ["Abies Can", "Abies Nigra", "Abrotanum", "Absinthinum", "Acetic Acid", "Acinite Nap", "Aconite Nap",
-"Actea Rac", "Actea Spicata", "Aesculus Hip", "Aethusa Cyn", "Agaricus M", "Agnus Castus", "Agraphis Nut",
-"Aletris Fari", "Allium Cepa", "Allium Sativa", "Aloe Soc", "Alstonia Sch.", "Alumen", "Alumina",
-"Ambra Grisea", "Ammonium Br.", "Ammonium C.", "Amm. Mur", "Amm.Phos", "Anacardium O.", "Anthrakokali",
-"Anthracinum", "Anagallis", "Antim.Ars.", "Antim Crud.", "Antim Tart.", "Apis Mel", "Apocynum Can.",
-"Aralia Rac", "Arania diadema", "Argentum Met", "Argentum nit", "Arnica Mont.", "Ars.Alb.", "Ars.Brom.",
-"Ars.Iod", "Ars.Sul.Fl.", "Artemesia V.", "Arum Triphy.", "Asafoetida", "Aspidosperma", "Asterias Rub",
-"Arum Met.", "Bacillinum", "Badiaga", "Baptisia T.", "Baryta Carb", "Baryta Iod", "Baryta Mur.",
-"Baryta Phos", "Belladonna", "Bellis Perenis", "Benzoic Acid", "Berberis Vulg.", "Bismuthum", "Blata Ori.",
-"Borax", "Borex", "Bovista", "Bromium", "Bryonia Alb.", "Bufo Rana", "Cactus Grand", "Cadmium Sulph",
-"Caladium Sag.", "Calcerea Ars.", "Calcerea Carb.", "Calcerea Flour", "Calcerea Iod", "Calcerea Phos.",
-"Calcerea Sulph", "Calendula Off.", "Camphora", "Canabis Indica", "Canabis Sativa", "Cantharis", "Capsicum",
-"Carbo An.", "Carbo Veg.", "Carbolic Acid", "Carcinosin", "Caulophyllum", "Causticum", "Cedron", "Chamomilla",
-"Chelidonium", "Chenopodi A.", "China Ars.", "China Off.", "China Sulph", "Chloralum", "Cicuta Vir.", "Cina",
-"Cistus Can.", "Clematis Er.", "Cocculus Ind", "Coca", "Coccus Cacti", "Coffia Cruda", "Colchicum",
-"Collinsonia C.", "Colocynth", "Condurango", "Conium Mac.", "Copaiva", "Corallium Rub", "Ccroccus Sat",
-"Cotalus Horr.", "Croton Tig.", "Cuprum Met.", "Curare", "Cyclamen", "Cynodon Dac.", "Damiana", "Digitalis",
-"Dioscoria V.", "Diphtherinum", "Dolichos", "Drosera", "Dulcamera", "Echinacia", "Equisetum", "Erigeron",
-"Eupatorium P.", "Euphorbunum", "Euphrasia", "Fagopyrum", "Feltauri", "Ferrum Met.", "Ferrum Phos",
-"Flouoric Acid", "Formica Rufa", "Gombogia", "Gaultheria", "Gelsemium S.", "Glonoinum", "Gnaphallium P.",
-"Graphites", "Granatum", "Grindelia", "Guaiacum", "Hamamelis Vir", "Helliborus Nig", "Helonias", "Hepar Sulph",
-"Hippozaenum", "Holarrhena A.", "Hydrastis Can", "Hydrocotyl A.", "Hyosyamus N.", "Hypericim Perf",
-"Ignatia Amara", "Influenzinum", "Insulin", "Iodium", "Ipecacunha", "Iris Tenax", "Iris Ver.", "Jaborandi",
-"Justicia A.", "Kali Ars.", "Kali Bich.", "Kali Brom.", "Kali Carb.", "Kali Chlor.", "Kali Iod.", "Kali Mur.",
-"Kali Nit.", "Kali Phos.", "Kali Sulph.", "Kalmia Let.", "Kreosotum", "Lac Can", "Lac Def.", "Lachesis",
-"Lachnanth", "Lactic Acid", "Lapis Alb.", "Lathyrus", "Lactrodect M.", "Laurocerasus", "Lacithin", "Ledum Pal",
-"Lemna Min", "Lillium Tig.", "Lithium Carb.", "Lobelia Inflata", "Lycopodium", "Lyssin", "Magnesia Carb.",
-"Megnesia Mur.", "Megenisa Phos.", "Megenisa Sulph", "Malaria Off.", "Melandrinum", "Medorrihinum",
-"Melolotus", "Melilotus alb", "Mephitis", "Mercurius Cor.", "Merc.Cynatus", "Merc. Dulsis", "Merc.Iod. Flav",
-"Merc.Iod. Rub", "Merc.Sol.", "Mezerium", "Mellifolium", "Morbillium", "Morphinum", "Moscus", "Muriatic Acid",
-"Murex P.", "Myristica S.", "Naja T.", "Natrum Ars.", "Natrum Carb.", "Natrum Mur.", "Natrum Phos.",
-"Netrum Salic", "Netrum Sulph.", "Nitric Acid", "Nux Mosch.", "Nux Musch.", "Nux Vomica", "Ocimum Can.",
-"Ocimum Sant", "Oliandar", "Oleum. S.", "Onosmodium", "Opium", "Osmium", "O.A.Nosod", "Oxelic Acid",
-"Paeonia", "Parthenium", "Parotidinum", "Pertussin", "Petrolium", "Petroselenium", "Phosphoric Acid",
-"Phosphorus", "Phytostigma", "Phytolacca", "Picric Acid", "Pix Liquida", "Plantago Maj", "Platina",
-"Plumbun Met", "Podophyllum", "Pothos foetida", "Psoralia", "Psorinum", "Pulsatilla", "Pyrogen",
-"Radium Brom", "Ranunculus B.", "Ranunculus S.", "Raphanus", "Ratahina", "Ratahnia", "Rauwolfia Ser.",
-"Rhododendron", "Rhus Tox.", "Rhus Veneta", "Robinia", "Rumex Crisp.", "Ruta Grav.", "Sabadilla", "Sabina",
-"Sambucus N", "Sanguinaria C", "Sanguinaria N", "Sanicula", "Sarsaparilla", "Scrophularia N", "Secale Cor",
-"Selenium", "Senega", "Sepia", "Silicea", "Sinapis Nigra", "Spigelia", "Spongia", "Squilla", "Stannum Met.",
-"Staphylococcin", "Staphysagria", "Sticta Pul.", "Stromonium", "Streptococcin", "Streptomycin", "Strontis Carb",
-"Strychninum", "Sulphur", "Sulphuric Acid", "Sulphar Iod.", "Symphoricarp R.", "Symphytum Off.", "Syphillium",
-"Tabacum", "Tarentula Cuben.", "Tarentula Hisp.", "Taraxicum", "Tallurium", "Terebinthina", "Teucrim M.V.",
-"Thalaspi B.P.", "Thuja Occ.", "Thyroidinum", "Tuberculinum", "Typhoidinum", "Uric.Acid", "Uritica Urens",
-"Valerina", "Vanadium", "Variolinum", "Varatrum Alb", "Varatrum Vir.", "Verbascum", "Vinca Minour",
-"Viola Odorata", "Viola Tricolor", "Vipera", "Viscum Album", "Weisbaden", "Wyethia", "Xanthoxyllum",
-"Zincum Met.", "Zincum Phos.", "Abroma Aug.", "Aclypha Ind", "Acid Phos", "Aegle Folia", "Agnus Cast",
-"Alfalfa", "Aralia Racem", "Ashwangand", "Avena Sativa", "Azadirachta Ind", "Bellisperennis", "Berberis Aqua.",
-"Bllata Orientalis", "Blumia Odorata", "Brahmi", "Carduus Mar.", "Carrica Papaya", "Cascare Sagrada",
-"Ceonanthus Am", "Cephelandra Ind", "Chellidonium Maj", "Chelone G", "Chimaphyla U", "Chionanthus",
-"Collinsonia Can", "Cretaegus Oxy", "Cynoden Dac", "Equisetum hym", "Eucalypqusy G.", "Ficus Religeo",
-"Fraxinus Am", "Fucus Vasicul", "Ginseng", "Gymnema Syl.", "Hamamelis Vu", "Holarrhena An", "Hydrangoia",
-"Hydrocotyle A", "Hydratis Can", "Hypericum", "Ipecaunha", "Jonesia Asho", "Justisia Adh", "Kalmegh",
-"Millefolium", "Miyristica Seb", "Oleum J.A.", "Oleum Santali", "Pareira Brava", "Passiflora Inc",
-"Phytolacca D.", "Psoralia Cor", "Quricus Gla.S.", "Rauwalfia Sur", "Sabal serrulata", "Senecio Aurius",
-"Senega Poly", "Spongia Tosta", "Stropanthus H.", "Syzygium Ja", "Terminalia Arj", "Thalaspi B. P.",
-"Thuja Occid", "Trillium Pand", "Ustilago Myd", "Viburnum Op", "Yohimbinum", "Yerba Santa", "Arnica M (Ext)",
-"Calend (Ext)", "Echinacea (Ext)", "Kreosot (Ext)", "Plantago (Ext)", "Calcarea Flurica", "Ferrum Phos",
-"Kali Muriaticum", "Kali Phos", "Kali Sulph", "Magnesia Phos", "Natrum Mur", "Natrum Phos", "Natrum sulph",
-"Five Phos.", "Bio.Comb. No.1", "Bio.Comb. No.2", "Bio.Comb. No.3", "Bio.Comb. No.4", "Bio.Comb. No.5",
-"Bio.Comb. No.6", "Bio.Comb. No.7", "Bio.Comb. No.8", "Bio.Comb. No.9", "Bio.Comb. No.10", "Bio.Comb. No.11",
-"Bio.Comb. No.12", "Bio.Comb. No.13", "Bio.Comb. No.15", "Bio.Comb. No.16", "Bio.Comb. No.17", "Bio.Comb. No.18",
-"Bio.Comb. No.19", "Bio.Comb. No.20", "Bio.Comb. No.21", "Bio.Comb. No.23", "Bio.Comb. No.24", "Bio.Comb. No.25",
-"Bio.Comb. No.27", "Bio.Comb. No.28", "Antimonium Ars", "Arsenic Alb", "Arsenic Iod", "Arsenic Sul Fla",
-"Auram Mur Nat", "Baryta Iodata", "Baryta Muriat", "Calcarea Ars", "Calcarea Hypo", "Calcarea Iod",
-"Calcarea Picrat", "Calcarea Ranal", "Chininum Ars", "Cholesterinum", "Cuprum.Oxy.N", "Ferrum Pic", "Gun Powder",
-"Hecla Lava", "Kali Ars", "Kali Brom", "Kali Iod", "Myristic Seb", "Napthallinum", "Ova Tosta", "Quercus G.Spi.",
-"Santoninum", "Sangunaria Nit", "Skookum Chu", "Strontium Carb", "Thiosinaminum", "Thyrodinum", "Uranium Nitri",
-"Arnica.Mon. Oint", "Berb.Aqua. Oint", "Calendula. Oint", "Cantharis. Oint", "Chrysorb.Oint", "Echinacea. Oint",
-"Hamamelis. Oint", "Hypericum. Oint", "Ledum Pal. Ont.", "Petroleum. Oint", "Rhus. Tox. Oint", "Sulphur. Oint",
-"Skookum.Ch. Oint", "Thuja. Occi. Oint", "Urtica. Urens. Oint", "Alfalfa Tonic", "Alfalfa Paedi.Drop",
-"Arnica.Hair.Oil", "Calen.D.Powder", "Cine.Mari.Eye.Dro", "Euphra.Eye.Drops", "Mullein. Oil", "C.C.S.Drops",
-"Phytolacca.B.Tab", "Adonis Vernalis", "Adrenalinum", "Ailanthus Glandulosa", "Amyl Nitrosum", "Anhalonium", "Antipyrinum",
-"Aurum Metallicum", "Aurum Muriaticum", "Aurum Iodatum", "Aurum Sulphuratum", "Bothrops Lanceolatus",
-"Calcarea Acetica", "Calcarea Caustica", "Calcarea Ovorum", "Calcarea Oxalica", "Camphoric Acid",
-"Carduus Benedictus", "Castoreum", "Causticum Hahnemanni", "Cenchris Contortrix", "Chininum Muriaticum",
-"Chininum Sulphuricum", "Chlorum", "Cimicifuga Racemosa", "Cocaine Hydrochloride", "Convallaria Majalis",
-"Cornus Circinata", "Cornus Florida", "Crotalus Cascavella", "Curarina", "Daphne Indica", "Duboisia",
-"Elaps Corallinus", "Elaterium", "Epigaea Repens", "Equisetum Arvense", "Ergotinum",
-"Eriodictyon Californicum", "Eryngium Aquaticum", "Eugenia Jambos", "Euonymus Atropurpureus",
-"Ferrum Aceticum", "Ferrum Arsenicosum", "Ferrum Carbonicum", "Ferrum Iodatum", "Ferrum Muriaticum",
-"Ferrum Sulphuricum", "Geranium Maculatum", "Guaco", "Hekla Lava", "Hippomanes",
-"Hydrophobinum", "Hydrogenium", "Indigo", "Juglans Cinerea", "Juglans Regia", "Kali Cyanatum",
-"Kali Oxalicum", "Lac Equinum", "Lac Felinum", "Lac Humanum", "Lac Vaccinum", "Lilium Candidum",
-"Linaria Vulgaris", "Lobelia Cardinalis", "Lupulus", "Manganum Aceticum", "Manganum Carbonicum",
-"Menyanthes", "Monotropa Uniflora", "Mygale Lasiodora", "Narcissus", "Niccolum Metallicum",
-"Nicotinum", "Ocimum Basilicum", "Oenanthe Crocata", "Oniscus Asellus",
-"Ornithogalum Umbellatum", "Oxytropis Lamberti", "Phaseolus Nanus", "Phellandrium Aquaticum",
-"Physalis Alkekengi", "Pilocarpinum", "Piper Methysticum", "Pituitarium Posterior",
-"Polygonum Persicaria", "Primula Veris", "Prunus Spinosa", "Prunus Virginiana",
-"Ptelea Trifoliata", "Ranunculus Bulbosus", "Resorcinum", "Ricinus Communis",
-"Salicylic Acid", "Salix Nigra", "Scutellaria Lateriflora", "Solidago Virgaurea",
-"Strophanthus Kombe", "Succinic Acid", "Tellurium Metallicum", "Trifolium Pratense",
-"Trillium Erectum", "Uranium Nitricum", "Ustilago Maydis", "Verbena Hastata",
-"Viburnum Prunifolium", "Zincum Aceticum", "Zincum Sulphuricum"]; 
+        const medicines = ["Abies Can", "Abies Nigra", "Abrotanum", "Absinthinum", "Acetic Acid", "Acinite Nap", "Aconite Nap", "Actea Rac", "Actea Spicata", "Aesculus Hip", "Aethusa Cyn", "Agaricus M", "Agnus Castus", "Agraphis Nut", "Aletris Fari", "Allium Cepa", "Allium Sativa", "Aloe Soc", "Alstonia Sch.", "Alumen", "Alumina", "Ambra Grisea", "Ammonium Br.", "Ammonium C.", "Amm. Mur", "Amm.Phos", "Anacardium O.", "Anthrakokali", "Anthracinum", "Anagallis", "Antim.Ars.", "Antim Crud.", "Antim Tart.", "Apis Mel", "Apocynum Can.", "Aralia Rac", "Arania diadema", "Argentum Met", "Argentum nit", "Arnica Mont.", "Ars.Alb.", "Ars.Brom.", "Ars.Iod", "Ars.Sul.Fl.", "Artemesia V.", "Arum Triphy.", "Asafoetida", "Aspidosperma", "Asterias Rub", "Arum Met.", "Bacillinum", "Badiaga", "Baptisia T.", "Baryta Carb", "Baryta Iod", "Baryta Mur.", "Baryta Phos", "Belladonna", "Bellis Perenis", "Benzoic Acid", "Berberis Vulg.", "Bismuthum", "Blata Ori.", "Borax", "Borex", "Bovista", "Bromium", "Bryonia Alb.", "Bufo Rana", "Cactus Grand", "Cadmium Sulph", "Caladium Sag.", "Calcerea Ars.", "Calcerea Carb.", "Calcerea Flour", "Calcerea Iod", "Calcerea Phos.", "Calcerea Sulph", "Calendula Off.", "Camphora", "Canabis Indica", "Canabis Sativa", "Cantharis", "Capsicum", "Carbo An.", "Carbo Veg.", "Carbolic Acid", "Carcinosin", "Caulophyllum", "Causticum", "Cedron", "Chamomilla", "Chelidonium", "Chenopodi A.", "China Ars.", "China Off.", "China Sulph", "Chloralum", "Cicuta Vir.", "Cina", "Cistus Can.", "Clematis Er.", "Cocculus Ind", "Coca", "Coccus Cacti", "Coffia Cruda", "Colchicum", "Collinsonia C.", "Colocynth", "Condurango", "Conium Mac.", "Copaiva", "Corallium Rub", "Ccroccus Sat", "Cotalus Horr.", "Croton Tig.", "Cuprum Met.", "Curare", "Cyclamen", "Cynodon Dac.", "Damiana", "Digitalis", "Dioscoria V.", "Diphtherinum", "Dolichos", "Drosera", "Dulcamera", "Echinacia", "Equisetum", "Erigeron", "Eupatorium P.", "Euphurbunum", "Euphrasia", "Fagopyrum", "Feltauri", "Ferrum Met.", "Ferrum Phos", "Flouoric Acid", "Formica Rufa", "Gombogia", "Gaultheria", "Gelsemium S.", "Glonoinum", "Gnaphallium P.", "Graphites", "Granatum", "Grindelia", "Guaiacum", "Hamamelis Vir", "Helliborus Nig", "Helonias", "Hepar Sulph", "Hippozaenum", "Holarrhena A.", "Hydrastis Can", "Hydrocotyl A.", "Hyosyamus N.", "Hypericim Perf", "Ignatia Amara", "Influenzinum", "Insulin", "Iodium", "Ipecacunha", "Iris Tenax", "Iris Ver.", "Jaborandi", "Justicia A.", "Kali Ars.", "Kali Bich.", "Kali Brom.", "Kali Carb.", "Kali Chlor.", "Kali Iod.", "Kali Mur.", "Kali Nit.", "Kali Phos.", "Kali Sulph.", "Kalmia Let.", "Kreosotum", "Lac Can", "Lac Def.", "Lachesis", "Lachnanth", "Lactic Acid", "Lapis Alb.", "Lathyrus", "Lactrodect M.", "Laurocerasus", "Lacithin", "Ledum Pal", "Lemna Min", "Lillium Tig.", "Lithium Carb.", "Lobelia Inflata", "Lycopodium", "Lyssin", "Magnesia Carb.", "Megnesia Mur.", "Megenisa Phos.", "Megenisa Sulph", "Malaria Off.", "Melandrinum", "Medorrihinum", "Melolotus", "Melilotus alb", "Mephitis", "Mercurius Cor.", "Merc.Cynatus", "Merc. Dulsis", "Merc.Iod. Flav", "Merc.Iod. Rub", "Merc.Sol.", "Mezerium", "Mellifolium", "Morbillium", "Morphinum", "Moscus", "Muriatic Acid", "Murex P.", "Myristica S.", "Naja T.", "Natrum Ars.", "Natrum Carb.", "Natrum Mur.", "Natrum Phos.", "Netrum Salic", "Netrum Sulph.", "Nitric Acid", "Nux Mosch.", "Nux Musch.", "Nux Vomica", "Ocimum Can.", "Ocimum Sant", "Oliandar", "Oleum. S.", "Onosmodium", "Opium", "Osmium", "O.A.Nosod", "Oxelic Acid", "Paeonia", "Parthenium", "Parotidinum", "Pertussin", "Petrolium", "Petroselenium", "Phosphoric Acid", "Phosphorus", "Phytostigma", "Phytolacca", "Picric Acid", "Pix Liquida", "Plantago Maj", "Platina", "Plumbun Met", "Podophyllum", "Pothos foetida", "Psoralia", "Psorinum", "Pulsatilla", "Pyrogen", "Radium Brom", "Ranunculus B.", "Ranunculus S.", "Raphanus", "Ratahina", "Ratahnia", "Rauwolfia Ser.", "Rhododendron", "Rhus Tox.", "Rhus Veneta", "Robinia", "Rumex Crisp.", "Ruta Grav.", "Sabadilla", "Sabina", "Sambucus N", "Sanguinaria C", "Sanguinaria N", "Sanicula", "Sarsaparilla", "Scrophularia N", "Secale Cor", "Selenium", "Senega", "Sepia", "Silicea", "Sinapis Nigra", "Spigelia", "Spongia", "Squilla", "Stannum Met.", "Staphylococcin", "Staphysagria", "Sticta Pul.", "Stromonium", "Streptococcin", "Streptomycin", "Strontis Carb", "Strychninum", "Sulphur", "Sulphuric Acid", "Sulphar Iod.", "Symphoricarp R.", "Symphytum Off.", "Syphillium", "Tabacum", "Tarentula Cuben.", "Tarentula Hisp.", "Taraxicum", "Tallurium", "Terebinthina", "Teucrim M.V.", "Thalaspi B.P.", "Thuja Occ.", "Thyroidinum", "Tuberculinum", "Typhoidinum", "Uric.Acid", "Uritica Urens", "Valerina", "Vanadium", "Variolinum", "Varatrum Alb", "Varatrum Vir.", "Verbascum", "Vinca Minour", "Viola Odorata", "Viola Tricolor", "Vipera", "Viscum Album", "Weisbaden", "Wyethia", "Xanthoxyllum", "Zincum Met.", "Zincum Phos.", "Abroma Aug.", "Aclypha Ind", "Acid Phos", "Aegle Folia", "Agnus Cast", "Alfalfa", "Aralia Racem", "Ashwangand", "Avena Sativa", "Azadirachta Ind", "Bellisperennis", "Berberis Aqua.", "Bllata Orientalis", "Blumia Odorata", "Brahmi", "Carduus Mar.", "Carrica Papaya", "Cascare Sagrada", "Ceonanthus Am", "Cephelandra Ind", "Chellidonium Maj", "Chelone G", "Chimaphyla U", "Chionanthus", "Collinsonia Can", "Cretaegus Oxy", "Cynoden Dac", "Equisetum hym", "Eucalypqusy G.", "Ficus Religeo", "Fraxinus Am", "Fucus Vasicul", "Ginseng", "Gymnema Syl.", "Hamamelis Vu", "Holarrhena An", "Hydrangoia", "Hydrocotyle A", "Hydratis Can", "Hypericum", "Ipecaunha", "Jonesia Asho", "Justisia Adh", "Kalmegh", "Millefolium", "Miyristica Seb", "Oleum J.A.", "Oleum Santali", "Pareira Brava", "Passiflora Inc", "Phytolacca D.", "Psoralia Cor", "Quricus Gla.S.", "Rauwalfia Sur", "Sabal serrulata", "Senecio Aurius", "Senega Poly", "Spongia Tosta", "Stropanthus H.", "Syzygium Ja", "Terminalia Arj", "Thalaspi B. P.", "Thuja Occid", "Trillium Pand", "Ustilago Myd", "Viburnum Op", "Yohimbinum", "Yerba Santa", "Arnica M (Ext)", "Calend (Ext)", "Echinacea (Ext)", "Kreosot (Ext)", "Plantago (Ext)", "Calcarea Flurica", "Ferrum Phos", "Kali Muriaticum", "Kali Phos", "Kali Sulph", "Magnesia Phos", "Natrum Mur", "Natrum Phos", "Natrum sulph", "Five Phos.", "Bio.Comb. No.1", "Bio.Comb. No.2", "Bio.Comb. No.3", "Bio.Comb. No.4", "Bio.Comb. No.5", "Bio.Comb. No.6", "Bio.Comb. No.7", "Bio.Comb. No.8", "Bio.Comb. No.9", "Bio.Comb. No.10", "Bio.Comb. No.11", "Bio.Comb. No.12", "Bio.Comb. No.13", "Bio.Comb. No.15", "Bio.Comb. No.16", "Bio.Comb. No.17", "Bio.Comb. No.18", "Bio.Comb. No.19", "Bio.Comb. No.20", "Bio.Comb. No.21", "Bio.Comb. No.23", "Bio.Comb. No.24", "Bio.Comb. No.25", "Bio.Comb. No.27", "Bio.Comb. No.28", "Antimonium Ars", "Arsenic Alb", "Arsenic Iod", "Arsenic Sul Fla", "Auram Mur Nat", "Baryta Iodata", "Baryta Muriat", "Calcarea Ars", "Calcarea Hypo", "Calcarea Iod", "Calcarea Picrat", "Calcarea Ranal", "Chininum Ars", "Cholesterinum", "Cuprum.Oxy.N", "Ferrum Pic", "Gun Powder", "Hecla Lava", "Kali Ars", "Kali Brom", "Kali Iod", "Myristic Seb", "Napthallinum", "Ova Tosta", "Quercus G.Spi.", "Santoninum", "Sangunaria Nit", "Skookum Chu", "Strontium Carb", "Thiosinaminum", "Thyrodinum", "Uranium Nitri", "Arnica.Mon. Oint", "Berb.Aqua. Oint", "Calendula. Oint", "Cantharis. Oint", "Chrysorb.Oint", "Echinacea. Oint", "Hamamelis. Oint", "Hypericum. Oint", "Ledum Pal. Ont.", "Petroleum. Oint", "Rhus. Tox. Oint", "Sulphur. Oint", "Skookum.Ch. Oint", "Thuja. Occi. Oint", "Urtica. Urens. Oint", "Alfalfa Tonic", "Alfalfa Paedi.Drop", "Arnica.Hair.Oil", "Calen.D.Powder", "Cine.Mari.Eye.Dro", "Euphra.Eye.Drops", "Mullein. Oil", "C.C.S.Drops", "Phytolacca.B.Tab", "Adonis Vernalis", "Adrenalinum", "Ailanthus Glandulosa", "Amyl Nitrosum", "Anhalonium", "Antipyrinum", "Aurum Metallicum", "Aurum Muriaticum", "Aurum Iodatum", "Aurum Sulphuratum", "Bothrops Lanceolatus", "Calcarea Acetica", "Calcarea Caustica", "Calcarea Ovorum", "Calcarea Oxalica", "Camphoric Acid", "Carduus Benedictus", "Castoreum", "Causticum Hahnemanni", "Cenchris Contortrix", "Chininum Muriaticum", "Chininum Sulphuricum", "Chlorum", "Cimicifuga Racemosa", "Cocaine Hydrochloride", "Convallaria Majalis", "Cornus Circinata", "Cornus Florida", "Crotalus Cascavella", "Curarina", "Daphne Indica", "Duboisia", "Elaps Corallinus", "Elaterium", "Epigaea Repens", "Equisetum Arvense", "Ergotinum", "Eriodictyon Californicum", "Eryngium Aquaticum", "Eugenia Jambos", "Euonymus Atropurpureus", "Ferrum Aceticum", "Ferrum Arsenicosum", "Ferrum Carbonicum", "Ferrum Iodatum", "Ferrum Muriaticum", "Ferrum Sulphuricum", "Geranium Maculatum", "Guaco", "Hekla Lava", "Hippomanes", "Hydrophobinum", "Hydrogenium", "Indigo", "Juglans Cinerea", "Juglans Regia", "Kali Cyanatum", "Kali Oxalicum", "Lac Equinum", "Lac Felinum", "Lac Humanum", "Lac Vaccinum", "Lilium Candidum", "Linaria Vulgaris", "Lobelia Cardinalis", "Lupulus", "Manganum Aceticum", "Manganum Carbonicum", "Menyanthes", "Monotropa Uniflora", "Mygale Lasiodora", "Narcissus", "Niccolum Metallicum", "Nicotinum", "Ocimum Basilicum", "Oenanthe Crocata", "Oniscus Asellus", "Ornithogalum Umbellatum", "Oxytropis Lamberti", "Phaseolus Nanus", "Phellandrium Aquaticum", "Physalis Alkekengi", "Pilocarpinum", "Piper Methysticum", "Pituitarium Posterior", "Polygonum Persicaria", "Primula Veris", "Prunus Spinosa", "Prunus Virginiana", "Ptelea Trifoliata", "Ranunculus Bulbosus", "Resorcinum", "Ricinus Communis", "Salicylic Acid", "Salix Nigra", "Scutellaria Lateriflora", "Solidago Virgaurea", "Strophanthus Kombe", "Succinic Acid", "Tellurium Metallicum", "Trifolium Pratense", "Trillium Erectum", "Uranium Nitricum", "Ustilago Maydis", "Verbena Hastata", "Viburnum Prunifolium", "Zincum Aceticum", "Zincum Sulphuricum"]; 
 
         function checkMedicine(text, containerId, targetElement, isEditor = false) {
             if (!isEditing) return;
@@ -849,7 +900,11 @@
         let unsubscribeNotes = null; 
         let currentUserUid = "";
         let activeImgElement = null; 
-        let viewingRecycleBin = false; // ♻️ Recycle Bin state
+        let viewingRecycleBin = false; 
+
+        // 🏷️ Smart Tag System Variables
+        let allAvailableTags = new Set();
+        let currentNoteTags = [];
 
         const firebaseConfig = {
             apiKey: "AIzaSyAqlUGQKKjdql5o5Eeclpn_5QXy2QpPAio",
@@ -870,13 +925,8 @@
         });
 
         auth.setPersistence(firebase.auth.Auth.Persistence.SESSION)
-            .then(() => {
-                monitorAuthState();
-            })
-            .catch((error) => {
-                console.error("Persistence setup error:", error);
-                monitorAuthState();
-            });
+            .then(() => monitorAuthState())
+            .catch((error) => monitorAuthState());
 
         function monitorAuthState() {
             const authScreen = document.getElementById('auth-screen');
@@ -889,9 +939,7 @@
                     mainApp.style.display = 'block';
                     loadNotesList();
                 } else {
-                    if (user) {
-                        auth.signOut();
-                    }
+                    if (user) auth.signOut();
                     currentUserUid = "";
                     authScreen.style.display = 'block';
                     mainApp.style.display = 'none';
@@ -923,9 +971,7 @@
             }
 
             auth.signInWithEmailAndPassword(email, password)
-                .then(() => {
-                    clearAuthInputs(); 
-                })
+                .then(() => clearAuthInputs())
                 .catch(err => {
                     alert("Login Failed: Wrong Password or Network Error.");
                     document.getElementById('auth-password').value = ""; 
@@ -948,13 +994,11 @@
         async function getNotesFromDB() {
             const notes = {};
             const snapshot = await getUserCollection().where("isDeleted", "==", false).get();
-            snapshot.forEach(doc => {
-                notes[doc.id] = doc.data().content;
-            });
+            snapshot.forEach(doc => notes[doc.id] = doc.data());
             return notes;
         }
 
-        async function setNoteInDB(key, val) {
+        async function setNoteInDB(key, val, tagsArray = []) {
             const now = new Date().toISOString();
             const docRef = getUserCollection().doc(key);
             
@@ -964,13 +1008,14 @@
                 if (doc.exists && doc.data().createdAt) {
                     createdAt = doc.data().createdAt;
                 }
-            } catch(e) { console.error(e); }
+            } catch(e) {}
 
             await docRef.set({
                 content: val,
+                tags: tagsArray,
                 updatedAt: now,
                 createdAt: createdAt,
-                isDeleted: false, // ♻️ নিশ্চিত করা হচ্ছে যে নতুন ডেটা ডিলিটেড নয়
+                isDeleted: false,
                 deletedAt: null
             }, { merge: true });
             return now;
@@ -1003,18 +1048,22 @@
             isEditing = editable;
             const editor = document.getElementById('editor');
             const subject = document.getElementById('subject');
+            const tagWrapper = document.getElementById('tag-input-wrapper');
             const editBtn = document.getElementById('edit-btn');
             const formattingTools = document.getElementById('formatting-tools');
 
             if (editable) {
                 editor.setAttribute('contenteditable', 'true');
                 subject.removeAttribute('readonly');
+                tagWrapper.setAttribute('readonly', 'false');
                 formattingTools.style.display = 'flex';
                 editBtn.innerHTML = '🔒 Lock & View';
                 editBtn.style.backgroundColor = 'var(--status-color)';
             } else {
                 editor.setAttribute('contenteditable', 'false');
                 subject.setAttribute('readonly', 'true');
+                tagWrapper.setAttribute('readonly', 'true');
+                document.getElementById('tag-suggestions').style.display = 'none';
                 formattingTools.style.display = 'none';
                 editBtn.innerHTML = '✏️ Edit Note';
                 editBtn.style.backgroundColor = 'var(--primary-color)';
@@ -1036,11 +1085,86 @@
                     document.getElementById('subject').focus();
                     return;
                 }
-                saveNote().then(() => {
-                    setEditMode(false);
-                });
+                saveNote().then(() => setEditMode(false));
             }
         }
+
+        // 🏷️ Smart Tag System Logic START
+        function handleTagInput(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                addTag(e.target.value);
+            }
+        }
+
+        function addTag(tag) {
+            tag = tag.trim();
+            if (tag && !currentNoteTags.includes(tag)) {
+                currentNoteTags.push(tag);
+                renderTags();
+                triggerAutosave();
+            }
+            document.getElementById('tag-input-field').value = '';
+            document.getElementById('tag-suggestions').style.display = 'none';
+            document.getElementById('tag-input-field').focus();
+        }
+
+        function removeTag(tag) {
+            if (!isEditing) return;
+            currentNoteTags = currentNoteTags.filter(t => t !== tag);
+            renderTags();
+            triggerAutosave();
+        }
+
+        function renderTags() {
+            const container = document.getElementById('selected-tags');
+            container.innerHTML = '';
+            currentNoteTags.forEach(tag => {
+                const chip = document.createElement('div');
+                chip.className = 'tag-chip';
+                chip.innerHTML = `#${tag} <span class="remove-tag" onclick="removeTag('${tag}')">&times;</span>`;
+                container.appendChild(chip);
+            });
+        }
+
+        function showTagSuggestions() {
+            if (!isEditing) return;
+            const input = document.getElementById('tag-input-field').value.toLowerCase().trim();
+            const suggestionsBox = document.getElementById('tag-suggestions');
+            suggestionsBox.innerHTML = '';
+
+            // Get available tags not yet added
+            let available = Array.from(allAvailableTags).filter(t => !currentNoteTags.includes(t));
+
+            // Filter if user is typing
+            if (input) {
+                available = available.filter(t => t.toLowerCase().includes(input));
+            }
+
+            if (available.length > 0) {
+                available.forEach(tag => {
+                    const item = document.createElement('div');
+                    item.className = 'tag-suggestion-item';
+                    item.innerText = "# " + tag;
+                    item.onclick = () => addTag(tag);
+                    suggestionsBox.appendChild(item);
+                });
+                suggestionsBox.style.display = 'block';
+            } else {
+                suggestionsBox.style.display = 'none';
+            }
+        }
+
+        // Close suggestions when clicking outside
+        document.addEventListener('click', (e) => {
+            const wrapper = document.getElementById('tag-input-wrapper');
+            if (wrapper && !wrapper.contains(e.target)) {
+                const box = document.getElementById('tag-suggestions');
+                if (box) box.style.display = 'none';
+            }
+        });
+
+        // 🏷️ Smart Tag System Logic END
 
         function formatText(command, value = null) {
             if (!isEditing) return;
@@ -1057,7 +1181,6 @@
         function insertImage(event) {
             const file = event.target.files[0];
             if (!file) return;
-
             const reader = new FileReader();
             reader.onload = function(e) {
                 const dataUrl = e.target.result;
@@ -1085,14 +1208,8 @@
             const modal = document.getElementById('image-modal');
             const modalImg = document.getElementById('modal-img');
             const deleteBtn = document.getElementById('modal-delete-btn');
-            
             modalImg.src = src;
-            if (isEditing) {
-                deleteBtn.style.display = "inline-block";
-            } else {
-                deleteBtn.style.display = "none";
-            }
-            
+            deleteBtn.style.display = isEditing ? "inline-block" : "none";
             modal.style.display = "flex";
             setTimeout(() => modal.classList.add('show'), 10);
         }
@@ -1127,7 +1244,6 @@
             if (!isEditing) return;
             const editor = document.getElementById('editor');
             const text = editor.innerText;
-            
             const words = text.split(/[^a-zA-Z]+/);
             const cleanWords = words.filter(w => w.length > 1);
             
@@ -1135,7 +1251,6 @@
                 document.getElementById('editor-spell-helper').innerHTML = '';
                 return;
             }
-            
             const lastWord = cleanWords[cleanWords.length - 1];
             
             clearTimeout(window.editorSpellTimeout);
@@ -1156,7 +1271,6 @@
                         data.forEach(item => {
                             const badge = document.createElement('span');
                             badge.className = 'suggestion-badge';
-                            
                             const adjustedWord = adjustCasing(lastWord, item.word);
                             badge.innerText = adjustedWord;
                             
@@ -1166,7 +1280,6 @@
                                 if (index !== -1) {
                                     editor.innerHTML = html.substring(0, index) + adjustedWord + html.substring(index + lastWord.length);
                                     container.innerHTML = '';
-                                    
                                     editor.focus();
                                     const range = document.createRange();
                                     range.selectNodeContents(editor);
@@ -1174,14 +1287,13 @@
                                     const sel = window.getSelection();
                                     sel.removeAllRanges();
                                     sel.addRange(range);
-                                    
                                     triggerAutosave();
                                 }
                             };
                             container.appendChild(badge);
                         });
                     }
-                } catch (e) { console.error(e); }
+                } catch (e) {}
             }, 600);
         }
 
@@ -1189,7 +1301,6 @@
             if (!isEditing) return;
             const subject = document.getElementById('subject');
             const text = subject.value;
-            
             const words = text.split(/[^a-zA-Z]+/);
             const cleanWords = words.filter(w => w.length > 1);
             
@@ -1197,7 +1308,6 @@
                 document.getElementById('subject-spell-helper').innerHTML = '';
                 return;
             }
-            
             const lastWord = cleanWords[cleanWords.length - 1];
             
             clearTimeout(window.subjectSpellTimeout);
@@ -1218,10 +1328,8 @@
                         data.forEach(item => {
                             const badge = document.createElement('span');
                             badge.className = 'suggestion-badge';
-                            
                             const adjustedWord = adjustCasing(lastWord, item.word);
                             badge.innerText = adjustedWord;
-                            
                             badge.onclick = () => {
                                 const index = text.lastIndexOf(lastWord);
                                 if (index !== -1) {
@@ -1234,21 +1342,14 @@
                             container.appendChild(badge);
                         });
                     }
-                } catch (e) { console.error(e); }
+                } catch (e) {}
             }, 600);
         }
 
         function formatDateTime(isoString) {
             if (!isoString) return "";
             const date = new Date(isoString);
-            return date.toLocaleString('en-US', {
-                day: 'numeric',
-                month: 'short',
-                year: 'numeric',
-                hour: '2-digit',
-                minute: '2-digit',
-                hour12: true
-            });
+            return date.toLocaleString('en-US', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true });
         }
 
         async function saveNote() {
@@ -1267,21 +1368,19 @@
             }
 
             try {
-                // If subject name changed, soft delete the old one
                 if (activeSubject && activeSubject !== subject) {
                     await getUserCollection().doc(activeSubject).update({
-                        isDeleted: true,
-                        deletedAt: new Date().toISOString()
+                        isDeleted: true, deletedAt: new Date().toISOString()
                     });
                 }
-
-                const savedTime = await setNoteInDB(subject, content);
+                
+                // Save Using the currentNoteTags array
+                const savedTime = await setNoteInDB(subject, content, currentNoteTags);
                 activeSubject = subject;
                 statusEl.innerText = "All changes saved to cloud";
                 timeEl.innerText = `Last edited: ${formatDateTime(savedTime)}`;
             } catch (e) {
                 statusEl.innerText = "Error: Cloud sync failed";
-                console.error(e);
             }
         }
 
@@ -1293,7 +1392,6 @@
             autosaveTimeout = setTimeout(() => saveNote(), 1200); 
         }
 
-        // ♻️ Recycle Bin Toggle Logic
         function toggleRecycleBin() {
             viewingRecycleBin = !viewingRecycleBin;
             const btn = document.getElementById('btn-recycle');
@@ -1313,7 +1411,22 @@
             performSearch(); 
         }
 
-        function loadNotesList(query = '') {
+        function updateSearchTagDropdown() {
+            const select = document.getElementById('search-tag-select');
+            const currentVal = select.value;
+            select.innerHTML = '<option value="">All Tags</option>';
+            
+            const sortedTags = Array.from(allAvailableTags).sort();
+            sortedTags.forEach(tag => {
+                const opt = document.createElement('option');
+                opt.value = tag;
+                opt.innerText = tag;
+                if(tag === currentVal) opt.selected = true;
+                select.appendChild(opt);
+            });
+        }
+
+        function loadNotesList(query = '', selectedTag = '') {
             if (!currentUserUid) return;
 
             const listContainer = document.getElementById('notes-list');
@@ -1325,29 +1438,32 @@
                 listContainer.innerHTML = '';
                 let matchedNotes = [];
                 const now = new Date().getTime();
+                
+                allAvailableTags.clear(); // Refresh tag set
 
                 snapshot.forEach(doc => {
                     const subject = doc.id;
                     const data = doc.data();
                     const content = data.content || "";
+                    const tags = data.tags || [];
                     const updatedAt = data.updatedAt || "";
                     const createdAt = data.createdAt || updatedAt;
                     
-                    // ♻️ Soft Delete Properties
                     const isDeleted = data.isDeleted || false;
                     const deletedAt = data.deletedAt || null;
 
-                    // ♻️ 30 Days Auto Cleanup Logic
+                    if (!isDeleted) {
+                        tags.forEach(t => allAvailableTags.add(t)); // Extract all tags
+                    }
+
                     if (isDeleted && deletedAt) {
                         const deletedTime = new Date(deletedAt).getTime();
-                        const daysDifference = (now - deletedTime) / (1000 * 3600 * 24);
-                        if (daysDifference >= 30) {
-                            getUserCollection().doc(subject).delete(); // Hard delete in background
-                            return; // Skip rendering
+                        if ((now - deletedTime) / (1000 * 3600 * 24) >= 30) {
+                            getUserCollection().doc(subject).delete(); 
+                            return; 
                         }
                     }
 
-                    // ♻️ Filter view based on mode
                     if (viewingRecycleBin && !isDeleted) return;
                     if (!viewingRecycleBin && isDeleted) return;
 
@@ -1355,32 +1471,26 @@
                     
                     const tempDiv = document.createElement('div');
                     tempDiv.innerHTML = content;
-                    
                     const imgs = tempDiv.getElementsByTagName('img');
-                    while(imgs.length > 0) {
-                        imgs[0].parentNode.removeChild(imgs[0]);
-                    }
-                    
+                    while(imgs.length > 0) imgs[0].parentNode.removeChild(imgs[0]);
                     const plainContent = (tempDiv.textContent || tempDiv.innerText || "").replace(/\s+/g, ' ').trim();
                     const contentMatch = plainContent.toLowerCase().includes(query.toLowerCase());
 
-                    if (!query || subjectMatch || contentMatch) {
-                        matchedNotes.push({ subject, content, updatedAt, createdAt, plainContent, deletedAt });
+                    // Check Tag specific filter from dropdown
+                    const matchesTagDropdown = selectedTag === '' || tags.includes(selectedTag);
+
+                    if ((!query || subjectMatch || contentMatch) && matchesTagDropdown) {
+                        matchedNotes.push({ subject, content, tags, updatedAt, createdAt, plainContent, deletedAt });
                     }
                 });
+                
+                updateSearchTagDropdown();
 
-                // 🔄 Sorting Logic
                 matchedNotes.sort((a, b) => {
-                    if (sortMode === 'alpha') {
-                        return a.subject.localeCompare(b.subject, 'bn');
-                    } else if (sortMode === 'new') {
-                        return new Date(b.createdAt) - new Date(a.createdAt);
-                    } else if (sortMode === 'old') {
-                        return new Date(a.createdAt) - new Date(b.createdAt);
-                    } else {
-                        // Default: recent edited or recent deleted
-                        return viewingRecycleBin ? (new Date(b.deletedAt) - new Date(a.deletedAt)) : (new Date(b.updatedAt) - new Date(a.updatedAt));
-                    }
+                    if (sortMode === 'alpha') return a.subject.localeCompare(b.subject, 'bn');
+                    else if (sortMode === 'new') return new Date(b.createdAt) - new Date(a.createdAt);
+                    else if (sortMode === 'old') return new Date(a.createdAt) - new Date(b.createdAt);
+                    else return viewingRecycleBin ? (new Date(b.deletedAt) - new Date(a.deletedAt)) : (new Date(b.updatedAt) - new Date(a.updatedAt));
                 });
 
                 if (matchedNotes.length === 0) {
@@ -1388,35 +1498,41 @@
                     return;
                 }
 
-                // Render sorted list
                 matchedNotes.forEach(note => {
                     const noteItem = document.createElement('div');
                     noteItem.className = 'note-item';
                     
                     const infoDiv = document.createElement('div');
                     infoDiv.className = 'note-info';
-                    
                     infoDiv.addEventListener('click', () => {
                         if (viewingRecycleBin) {
                             alert("দয়া করে নোটটি পড়ার বা এডিট করার জন্য আগে Restore (♻️) করুন।");
                             return;
                         }
-                        loadNoteFromData(note.subject, note.content, note.updatedAt);
+                        loadNoteFromData(note.subject, note.content, note.updatedAt, note.tags);
                     });
 
                     const titleDiv = document.createElement('div');
                     titleDiv.className = 'note-title';
                     titleDiv.innerHTML = highlightText(note.subject, query);
                     infoDiv.appendChild(titleDiv);
-
-                    let snippetHtml = query ? getContextSnippet(note.plainContent, query) : (note.plainContent.substring(0, 100) + (note.plainContent.length > 100 ? "..." : ""));
                     
-                    // Show remaining days in recycle bin
-                    if (viewingRecycleBin && note.deletedAt) {
-                        const daysLeft = 30 - Math.floor((now - new Date(note.deletedAt).getTime()) / (1000 * 3600 * 24));
-                        snippetHtml = `<span style="color:var(--delete-color);font-weight:bold;">${daysLeft} days left to auto-delete</span><br>` + snippetHtml;
+                    if (note.tags && note.tags.length > 0) {
+                        const tagsContainer = document.createElement('div');
+                        note.tags.forEach(tag => {
+                            const span = document.createElement('span');
+                            span.className = 'list-tag-badge';
+                            span.innerHTML = '#' + tag;
+                            tagsContainer.appendChild(span);
+                        });
+                        infoDiv.appendChild(tagsContainer);
                     }
 
+                    let snippetHtml = query ? getContextSnippet(note.plainContent, query) : (note.plainContent.substring(0, 100) + (note.plainContent.length > 100 ? "..." : ""));
+                    if (viewingRecycleBin && note.deletedAt) {
+                        const daysLeft = 30 - Math.floor((now - new Date(note.deletedAt).getTime()) / (1000 * 3600 * 24));
+                        snippetHtml = `<span style="color:var(--delete-color);font-weight:bold;">${daysLeft} days left</span><br>` + snippetHtml;
+                    }
                     if (snippetHtml) {
                         const snippetDiv = document.createElement('div');
                         snippetDiv.className = 'note-snippet';
@@ -1427,7 +1543,6 @@
                     const btnGroup = document.createElement('div');
                     btnGroup.className = 'btn-group';
 
-                    // ♻️ Action Buttons Setup
                     if (viewingRecycleBin) {
                         const restoreBtn = document.createElement('button');
                         restoreBtn.className = 'btn-restore';
@@ -1456,14 +1571,17 @@
                     listContainer.appendChild(noteItem);
                 });
 
-            }, (error) => {
-                console.error("Firestore read error: ", error);
-            });
+            }, (error) => console.error("Firestore read error: ", error));
         }
 
-        function loadNoteFromData(subject, content, updatedAt) {
+        function loadNoteFromData(subject, content, updatedAt, tags) {
             activeSubject = subject;
             document.getElementById('subject').value = subject;
+            
+            currentNoteTags = tags || [];
+            renderTags();
+            document.getElementById('tag-input-field').value = '';
+
             document.getElementById('editor').innerHTML = content;
             document.getElementById('save-status').innerText = "Loaded from cloud";
             document.getElementById('edit-time-status').innerText = updatedAt ? `Last edited: ${formatDateTime(updatedAt)}` : "";
@@ -1471,40 +1589,26 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        // ♻️ Restore Function
         async function restoreNote(subject, event) {
             event.stopPropagation();
             if (confirm(`Do you want to restore "${subject}"?`)) {
-                await getUserCollection().doc(subject).update({
-                    isDeleted: false,
-                    deletedAt: null
-                });
+                await getUserCollection().doc(subject).update({ isDeleted: false, deletedAt: null });
             }
         }
 
-        // ♻️ Delete Function (Handles both Soft & Hard)
         async function deleteNote(subject, event, isHardDelete = false) {
             event.stopPropagation();
             if (isHardDelete) {
                 if (confirm(`PERMANENT DELETE: Are you sure you want to permanently delete "${subject}"? This cannot be undone.`)) {
                     await getUserCollection().doc(subject).delete();
-                    if (document.getElementById('subject').value === subject) {
-                        clearEditor();
-                    }
+                    if (document.getElementById('subject').value === subject) clearEditor();
                 }
             } else {
                 if (confirm(`Move "${subject}" to Recycle Bin?`)) {
                     const docRef = getUserCollection().doc(subject);
-                    await docRef.update({
-                        isDeleted: true,
-                        deletedAt: new Date().toISOString()
-                    }).catch(async () => {
-                        await docRef.set({ isDeleted: true, deletedAt: new Date().toISOString() }, { merge: true });
-                    });
-
-                    if (document.getElementById('subject').value === subject) {
-                        clearEditor();
-                    }
+                    await docRef.update({ isDeleted: true, deletedAt: new Date().toISOString() })
+                        .catch(async () => await docRef.set({ isDeleted: true, deletedAt: new Date().toISOString() }, { merge: true }));
+                    if (document.getElementById('subject').value === subject) clearEditor();
                     document.getElementById('save-status').innerText = "Moved to bin";
                 }
             }
@@ -1513,6 +1617,11 @@
         function clearEditor() {
             activeSubject = "";
             document.getElementById('subject').value = '';
+            
+            currentNoteTags = [];
+            renderTags();
+            document.getElementById('tag-input-field').value = '';
+
             document.getElementById('editor').innerHTML = '';
             document.getElementById('save-status').innerText = "";
             document.getElementById('edit-time-status').innerText = "";
@@ -1524,8 +1633,8 @@
         }
 
         async function exportAllNotesToTXT() {
-            const notes = await getNotesFromDB();
-            const subjects = Object.keys(notes);
+            const notesData = await getNotesFromDB();
+            const subjects = Object.keys(notesData);
 
             if (subjects.length === 0) {
                 alert("আপনার ডায়েরিতে টিএক্সটি (TXT) তৈরি করার মতো কোনো নোট সংরক্ষিত নেই!");
@@ -1536,16 +1645,15 @@
             txtContent += "=================================================\n\n";
 
             subjects.forEach((subject) => {
+                const noteObj = notesData[subject];
                 txtContent += `Subject: ${subject}\n`;
+                if(noteObj.tags && noteObj.tags.length > 0) txtContent += `Tags: #${noteObj.tags.join(' #')}\n`;
                 txtContent += `-------------------------------------------------\n`;
                 
                 const tempDiv = document.createElement('div');
-                tempDiv.innerHTML = notes[subject];
-
+                tempDiv.innerHTML = typeof noteObj === 'string' ? noteObj : noteObj.content;
                 const imgs = tempDiv.querySelectorAll('img');
-                imgs.forEach(img => {
-                    img.parentNode.removeChild(img);
-                });
+                imgs.forEach(img => img.parentNode.removeChild(img));
 
                 let text = tempDiv.innerText || tempDiv.textContent;
                 txtContent += text.trim() + "\n\n";
@@ -1555,11 +1663,9 @@
             const blob = new Blob([txtContent], { type: "text/plain;charset=utf-8" });
             const url = URL.createObjectURL(blob);
             const date = new Date().toISOString().slice(0, 10);
-            
             const downloadLink = document.createElement('a');
             downloadLink.href = url;
             downloadLink.download = `journal_all_notes_${date}.txt`;
-            
             document.body.appendChild(downloadLink);
             downloadLink.click();
             document.body.removeChild(downloadLink);
@@ -1592,7 +1698,8 @@
 
         function performSearch() {
             const query = document.getElementById('search').value.toLowerCase().trim();
-            loadNotesList(query);
+            const selectedTag = document.getElementById('search-tag-select').value;
+            loadNotesList(query, selectedTag);
         }
 
         async function exportBackup() {
@@ -1614,9 +1721,7 @@
             URL.revokeObjectURL(url);
         }
 
-        function triggerImport() {
-            document.getElementById('import-file').click();
-        }
+        function triggerImport() { document.getElementById('import-file').click(); }
 
         function importBackup(event) {
             const file = event.target.files[0];
@@ -1626,62 +1731,40 @@
             reader.onload = async function(e) {
                 try {
                     const importedNotes = JSON.parse(e.target.result);
-                    if (typeof importedNotes !== 'object' || Array.isArray(importedNotes) || importedNotes === null) {
-                        throw new Error("Invalid format");
-                    }
-
+                    if (typeof importedNotes !== 'object' || Array.isArray(importedNotes) || importedNotes === null) throw new Error("Invalid format");
                     const mode = confirm("Merge notes with existing cloud data? Click Cancel to overwrite entirely.");
-
-                    if (mode) {
-                        for (const [subject, content] of Object.entries(importedNotes)) {
-                            await setNoteInDB(subject, content);
-                        }
-                    } else {
+                    if (!mode) {
                         if (!confirm("Delete all current cloud notes?")) return;
                         const oldNotes = await getNotesFromDB();
-                        for (const key of Object.keys(oldNotes)) {
-                            await getUserCollection().doc(key).delete();
-                        }
-                        for (const [subject, content] of Object.entries(importedNotes)) {
-                            await setNoteInDB(subject, content);
-                        }
+                        for (const key of Object.keys(oldNotes)) await getUserCollection().doc(key).delete();
+                    }
+                    for (const [subject, data] of Object.entries(importedNotes)) {
+                        const content = typeof data === 'string' ? data : data.content;
+                        const tags = data.tags || [];
+                        await setNoteInDB(subject, content, tags);
                     }
                     alert("Data imported to your cloud account successfully! 🎉");
                     clearEditor();
-                } catch (err) {
-                    alert("Failed to import. Invalid backup file.");
-                }
+                } catch (err) { alert("Failed to import. Invalid backup file."); }
                 event.target.value = '';
             };
             reader.readAsText(file);
         }
 
         function escapeHTML(str) {
-            return str.replace(/[&<>'"]/g, tag => ({
-                '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
-            }[tag] || tag));
+            return str.replace(/[&<>'"]/g, tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag));
         }
 
-        // Scroll Button Logic
         let scrollTimeout;
         const scrollButtons = document.getElementById('scroll-buttons');
-
         window.addEventListener('scroll', () => {
             if (!scrollButtons) return;
             scrollButtons.classList.add('show');
             clearTimeout(scrollTimeout);
-            scrollTimeout = setTimeout(() => {
-                scrollButtons.classList.remove('show');
-            }, 2000);
+            scrollTimeout = setTimeout(() => scrollButtons.classList.remove('show'), 2000);
         });
-
-        function scrollToTop() {
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-        function scrollToBottom() {
-            window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
-        }
+        function scrollToTop() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+        function scrollToBottom() { window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }); }
 
         document.addEventListener("DOMContentLoaded", () => {
             loadTheme();
