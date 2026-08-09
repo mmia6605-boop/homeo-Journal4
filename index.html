@@ -38,6 +38,59 @@
             --status-color: #39d353;
         }
 
+
+        /* Auto/System Theme */
+        @media (prefers-color-scheme: dark) {
+            body[data-theme="auto"] {
+                --bg-color: #121212;
+                --card-bg: #1e1e1e;
+                --text-color: #e0e0e0;
+                --text-secondary: #aaaaaa;
+                --primary-color: #37bcf9;
+                --border-color: #333333;
+                --editor-bg: #252525;
+                --hover-color: #2d2d2d;
+                --delete-color: #ff6b6b;
+                --status-color: #39d353;
+            }
+        }
+
+        /* Theme button on login screen */
+        .auth-theme {
+    position: fixed;
+    top: 15px;
+    right: 15px;
+    z-index: 9999;
+}
+
+.btn-auth-theme {
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid var(--border-color);
+    background: var(--editor-bg);
+    color: var(--text-color);
+    cursor: pointer;
+    font-size: 18px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+        .btn-auth-theme {
+            background: var(--editor-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            padding: 7px 12px;
+            border-radius: 18px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
         body {
             background-color: var(--bg-color);
             color: var(--text-color);
@@ -304,13 +357,52 @@
             border: none;
         }
 
-        input[type="color"] {
-            border: 1px solid var(--border-color);
-            width: 32px;
-            height: 32px;
-            border-radius: 6px;
-            cursor: pointer;
-        }
+        .color-palette {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+.color-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+}
+
+.color-btn.auto {
+    width: 30px;
+    border-radius: 12px;
+    background: #ddd;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.color-popup {
+    display: none;
+    position: absolute;
+    background: #fff;
+    border: 1px solid #ccc;
+    border-radius: 10px;
+    padding: 10px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, .25);
+    z-index: 9999;
+}
+
+.color-popup.show {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+}
+
+.color-popup button {
+    padding: 8px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
 
         .editor {
             width: 100%;
@@ -696,6 +788,7 @@
     </style>
 </head>
 <body>
+    <script>loadTheme();</script>
 
     <!-- 🔑 Authentication Screen -->
     <div id="auth-screen" class="auth-container">
@@ -706,6 +799,16 @@
             <input type="password" id="auth-password" class="auth-input" placeholder="Enter Password" autocomplete="new-password" required>
             <button type="submit" class="btn-auth">Access Journal</button>
         </form>
+        <div class="auth-theme">
+    <button
+        type="button"
+        class="btn-auth-theme"
+        id="auth-theme-btn"
+        onclick="toggleTheme()"
+        title="Theme: Auto">
+        🌓
+    </button>
+</div>
     </div>
 
     <!-- 📒 Main Application -->
@@ -739,20 +842,6 @@
             <div id="subject-med-helper" class="spell-helper-container"></div>
             
             <div class="toolbar">
-                <div id="formatting-tools" class="formatting-tools">
-                    <button onclick="formatText('undo')" title="Undo">↩️</button>
-                    <button onclick="formatText('redo')" title="Redo">↪️</button>
-                    <button onclick="formatText('bold')">B</button>
-                    <button onclick="formatText('italic')"><i>I</i></button>
-                    <button onclick="formatText('underline')"><u>U</u></button>
-                    <button onclick="formatText('insertUnorderedList')">• List</button>
-                    <button onclick="formatText('insertOrderedList')">1. List</button>
-                    <input type="color" onchange="formatText('foreColor', this.value)">
-                    
-                    <button onclick="triggerImageUpload()">📷 Image</button>
-                    <input type="file" id="image-input" style="display: none;" accept="image/*" onchange="insertImage(event)">
-                </div>
-
                 <button id="edit-btn" onclick="toggleEditMode()">✏️ Edit Note</button>
                 <button onclick="clearEditor()" class="btn-new">➕ New Note</button>
             </div>
@@ -762,7 +851,32 @@
             
             <div id="editor-spell-helper" class="spell-helper-container"></div>
             <div id="editor-med-helper" class="spell-helper-container"></div>
-            
+            <div id="formatting-tools" class="formatting-tools">
+    <button onclick="formatText('undo')" title="Undo">↩️</button>
+    <button onclick="formatText('redo')" title="Redo">↪️</button>
+    <button onclick="formatText('bold')">B</button>
+    <button onclick="formatText('italic')"><i>I</i></button>
+    <button onclick="formatText('underline')"><u>U</u></button>
+    <button onclick="formatText('insertUnorderedList')">• List</button>
+    <button onclick="formatText('insertOrderedList')">1. List</button>
+    <button type="button" onclick="toggleColorMenu()">
+    🎨
+</button>
+
+<div id="colorMenu" class="color-popup">
+    <button onclick="applyColor('auto')">Auto</button>
+    <button onclick="applyColor('#000000')">⚫</button>
+    <button onclick="applyColor('#ffffff')">⚪</button>
+    <button onclick="applyColor('red')">🔴</button>
+    <button onclick="applyColor('blue')">🔵</button>
+    <button onclick="applyColor('brown')">🟤</button>
+    <button onclick="applyColor('orange')">🟠</button>
+    <button onclick="applyColor('green')">🟢</button>
+</div>
+    
+    <button onclick="triggerImageUpload ()"> 📷 </button>
+    <input type="file" id="image-input" style="display: none;" accept="image/*" onchange="insertImage(event)">
+</div>
             <div class="save-status-container">
                 <div id="save-status" class="save-status"></div>
                 <div id="edit-time-status" class="edit-time-status"></div>
@@ -1021,26 +1135,77 @@
             return now;
         }
 
-        function toggleTheme() {
+        function updateThemeButtons(theme) {
+            const mainBtn = document.getElementById('theme-btn');
+            const authBtn = document.getElementById('auth-theme-btn');
+
+            let icon = '🌓';
+            let label = 'Auto';
+
+            if (theme === 'dark') {
+                icon = '☀️';
+                label = 'Dark';
+            } else if (theme === 'light') {
+                icon = '🌙';
+                label = 'Light';
+            }
+
+            if (mainBtn) {
+                mainBtn.innerText = icon;
+                mainBtn.title = 'Theme: ' + label;
+            }
+            if (authBtn) {
+                authBtn.innerText = icon + ' ' + label;
+                authBtn.title = 'Theme: ' + label + ' (tap to change)';
+            }
+        }
+
+        function applyTheme(theme) {
             const body = document.body;
-            const themeBtn = document.getElementById('theme-btn');
-            if (body.getAttribute('data-theme') === 'dark') {
-                body.removeAttribute('data-theme');
-                themeBtn.innerText = "🌙";
-                localStorage.setItem('theme', 'light');
-            } else {
+
+            if (theme === 'auto') {
+                body.setAttribute('data-theme', 'auto');
+            } else if (theme === 'dark') {
                 body.setAttribute('data-theme', 'dark');
-                themeBtn.innerText = "☀️";
-                localStorage.setItem('theme', 'dark');
+            } else {
+                body.removeAttribute('data-theme');
+            }
+
+            localStorage.setItem('theme', theme);
+            updateThemeButtons(theme);
+        }
+
+        function toggleTheme() {
+            const current = localStorage.getItem('theme') || 'auto';
+
+            // Auto → Light → Dark → Auto
+            if (current === 'auto') {
+                applyTheme('light');
+            } else if (current === 'light') {
+                applyTheme('dark');
+            } else {
+                applyTheme('auto');
             }
         }
 
         function loadTheme() {
-            const savedTheme = localStorage.getItem('theme');
-            const themeBtn = document.getElementById('theme-btn');
-            if (savedTheme === 'dark') {
-                document.body.setAttribute('data-theme', 'dark');
-                themeBtn.innerText = "☀️";
+            const savedTheme = localStorage.getItem('theme') || 'auto';
+            applyTheme(['auto', 'light', 'dark'].includes(savedTheme) ? savedTheme : 'auto');
+
+            // Auto mode follows the device/system light-dark setting.
+            if (window.matchMedia) {
+                const media = window.matchMedia('(prefers-color-scheme: dark)');
+                const syncAutoTheme = () => {
+                    if ((localStorage.getItem('theme') || 'auto') === 'auto') {
+                        applyTheme('auto');
+                    }
+                };
+
+                if (media.addEventListener) {
+                    media.addEventListener('change', syncAutoTheme);
+                } else if (media.addListener) {
+                    media.addListener(syncAutoTheme);
+                }
             }
         }
 
@@ -1166,12 +1331,56 @@
 
         // 🏷️ Smart Tag System Logic END
 
-        function formatText(command, value = null) {
-            if (!isEditing) return;
-            document.execCommand(command, false, value);
-            document.getElementById('editor').focus();
-            triggerAutosave();
-        }
+        let savedRange=null;
+
+document.getElementById("editor").addEventListener("mouseup",saveSelection);
+document.getElementById("editor").addEventListener("keyup",saveSelection);
+
+function saveSelection(){
+const sel=window.getSelection();
+if(sel.rangeCount){
+savedRange=sel.getRangeAt(0);
+}
+}
+
+function restoreSelection(){
+if(savedRange){
+const sel=window.getSelection();
+sel.removeAllRanges();
+sel.addRange(savedRange);
+}
+}
+
+function applyColor(color){
+
+restoreSelection();
+
+if(color=="auto"){
+document.execCommand("styleWithCSS",false,true);
+document.execCommand("foreColor",false,"inherit");
+return;
+}
+
+document.execCommand("styleWithCSS",false,true);
+document.execCommand("foreColor",false,color);
+
+saveSelection();
+
+}
+
+function toggleColorMenu() {
+document.getElementById("colorMenu").classList.toggle("show");
+}
+
+document.addEventListener("click", function(e) {
+const menu = document.getElementById("colorMenu");
+const button = document.getElementById("colorBtn");
+
+if (!menu.contains(e.target) && !button.contains(e.target)) {
+menu.classList.remove("show");
+}
+document.getElementById("colorMenu").classList.remove("show");
+});
 
         function triggerImageUpload() {
             if (!isEditing) return;
@@ -1771,6 +1980,10 @@
             setupImageClickInterception(); 
             clearAuthInputs(); 
         });
+        
+        function toggleColorMenu() {
+document.getElementById("colorMenu").classList.toggle("show");
+}
     </script>
 </body>
 </html>
