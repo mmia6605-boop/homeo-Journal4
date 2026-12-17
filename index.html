@@ -775,9 +775,9 @@
                 <h3 id="list-title" style="margin: 0;">Saved Subjects</h3>
                 <div class="backup-controls">
                     <button id="btn-recycle" onclick="toggleRecycleBin()" class="btn-backup">🗑️ Bin</button>
-                    <button onclick="exportBackup()" class="btn-backup">Backup 📤</button>
-                    <button id="txt-btn" onclick="exportAllNotesToTXT()" class="btn-backup">TXT 📄</button>
-                    <button onclick="triggerImport()" class="btn-backup">Import 📥</button>
+                    <button onclick="exportBackup()" class="btn-backup">Export JSON</button>
+                    <button id="txt-btn" onclick="exportAllNotesToTXT()" class="btn-backup">TXT JSON</button>
+                    <button onclick="triggerImport()" class="btn-backup">Import JSON</button>
                     <input type="file" id="import-file" style="display: none;" accept=".json" onchange="importBackup(event)">
                 </div>
             </div>
